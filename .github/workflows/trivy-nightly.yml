@@ -1,0 +1,256 @@
+# Daily Trivy scan of the published images (action PA-21 of docs/06-securite/plan-remediation.md).
+# Not part of the push CI: scheduled once a day, or started by hand (workflow_dispatch).
+# The CI scans an image once, when it is published; new vulnerabilities appear afterwards
+# (finding F-01 of docs/06-securite/rapport-scans.md). This workflow scans the images again, twice:
+#   - full scan (no --ignore-unfixed): archives the complete count, including vulnerabilities
+#     without a fix (reference: 201 lines per service on 11/11/2026);
+#   - gate scan (same options as the CI): CRITICAL and HIGH with a fix available. If it finds
+#     any, the run fails and an issue labelled "sécurité" is opened (one per image and per
+#     vulnerability, never a duplicate of an open or closed issue).
+name: trivy-nightly
+
+on:
+  schedule:
+    # 03:17 UTC every day: off-peak time, and not on the hour (scheduled runs queue up on it).
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the published images to scan (ghcr.io/luucaaas/<image>:<tag>)"
+        required: false
+        default: main
+        type: string
+
+# One run per workflow and per ref; a run in progress is never cancelled (it would lose the archive).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+# Least privilege: read-only access to the repository. Only the `issues` job widens it (issues: write).
+permissions:
+  contents: read
+
+env:
+  # Trivy: binary from the official release, verified by its SHA-256 checksum (same version and
+  # sum as backend.yml and frontend.yml). Neither trivy-action nor setup-trivy (compromised in
+  # March 2026, GHSA-69fq-xp46-6x23).
+  TRIVY_VERSION: "0.76.0"
+  TRIVY_SHA256: e24b1c51293c1b15e4ba8d45bbc7891ba053f90278ec2698f3562c993e145fe7
+  # Scheduled runs have no input: the default tag is main.
+  TAG: ${{ inputs.tag || 'main' }}
+
+jobs:
+  scan:
+    name: scan (${{ matrix.image }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [catalog-service, notification-service, frontend]
+    env:
+      IMAGE: ghcr.io/luucaaas/${{ matrix.image }}
+    steps:
+      - name: Check the tag
+        run: |
+          set -euo pipefail
+          if ! [[ "$TAG" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$ ]]; then
+            echo "::error::invalid tag"
+            exit 1
+          fi
+      - name: Install Trivy (official release, SHA-256 checksum verified)
+        run: |
+          set -euo pipefail
+          archive="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/$archive"
+          echo "${TRIVY_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict -
+          mkdir "$RUNNER_TEMP/trivy"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/trivy" trivy
+          echo "$RUNNER_TEMP/trivy" >> "$GITHUB_PATH"
+      # The tag moves with each publication: scan one digest, and record it in the summary.
+      - name: Resolve the digest of the tag
+        id: digest
+        run: |
+          set -euo pipefail
+          digest="$(docker buildx imagetools inspect "${IMAGE}:${TAG}" --format '{{json .Manifest}}' | jq -r '.digest')"
+          if ! [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::cannot resolve ${IMAGE}:${TAG}"
+            exit 1
+          fi
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          mkdir results
+      # Full scans: no exit code, no --ignore-unfixed. All severities, fixed or not. They are
+      # continue-on-error like the gate scans: a failure of one must not hide the others.
+      - name: Trivy full scan (amd64)
+        id: full_amd64
+        continue-on-error: true
+        env:
+          DIGEST: ${{ steps.digest.outputs.digest }}
+        run: >-
+          trivy image
+          --image-src remote
+          --platform linux/amd64
+          --scanners vuln,secret
+          --format json
+          --output "results/full-${{ matrix.image }}-amd64.json"
+          "${IMAGE}@${DIGEST}"
+      - name: Trivy full scan (arm64)
+        id: full_arm64
+        continue-on-error: true
+        env:
+          DIGEST: ${{ steps.digest.outputs.digest }}
+        run: >-
+          trivy image
+          --image-src remote
+          --platform linux/arm64
+          --scanners vuln,secret
+          --format json
+          --output "results/full-${{ matrix.image }}-arm64.json"
+          "${IMAGE}@${DIGEST}"
+      # Gate scans: the blocking options of the CI. continue-on-error so that the reports are
+      # archived and summarised before the job fails (last step).
+      - name: Trivy gate scan (amd64)
+        id: gate_amd64
+        continue-on-error: true
+        env:
+          DIGEST: ${{ steps.digest.outputs.digest }}
+        run: >-
+          trivy image
+          --image-src remote
+          --platform linux/amd64
+          --scanners vuln,secret
+          --severity CRITICAL,HIGH
+          --ignore-unfixed
+          --exit-code 1
+          --format json
+          --output "results/gate-${{ matrix.image }}-amd64.json"
+          "${IMAGE}@${DIGEST}"
+      - name: Trivy gate scan (arm64)
+        id: gate_arm64
+        continue-on-error: true
+        env:
+          DIGEST: ${{ steps.digest.outputs.digest }}
+        run: >-
+          trivy image
+          --image-src remote
+          --platform linux/arm64
+          --scanners vuln,secret
+          --severity CRITICAL,HIGH
+          --ignore-unfixed
+          --exit-code 1
+          --format json
+          --output "results/gate-${{ matrix.image }}-arm64.json"
+          "${IMAGE}@${DIGEST}"
+      - name: Summary (counts per architecture)
+        env:
+          DIGEST: ${{ steps.digest.outputs.digest }}
+          GATE_AMD64: ${{ steps.gate_amd64.outcome }}
+          GATE_ARM64: ${{ steps.gate_arm64.outcome }}
+        run: |
+          set -euo pipefail
+          # Trivy writes its report even when it exits 1 because of findings: a missing
+          # report therefore means a Trivy failure, not vulnerabilities.
+          {
+            echo "### ${IMAGE}:${TAG}"
+            echo
+            echo "Digest: \`${DIGEST}\` - Trivy ${TRIVY_VERSION}"
+            echo
+            echo "| Architecture | Lines | With a fix | Without a fix | CRITICAL | HIGH | MEDIUM | LOW | UNKNOWN | Secrets | Gate (CRITICAL, HIGH fixable) |"
+            echo "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |"
+            for arch in amd64 arm64; do
+              if [ "$arch" = amd64 ]; then gate="$GATE_AMD64"; else gate="$GATE_ARM64"; fi
+              report="results/full-${{ matrix.image }}-${arch}.json"
+              if [ ! -f "$report" ]; then
+                echo "| ${arch} | Trivy failed: no full report | | | | | | | | | gate: ${gate} |"
+                continue
+              fi
+              if [ ! -f "results/gate-${{ matrix.image }}-${arch}.json" ]; then
+                gate_text="Trivy failed (no report)"
+              elif [ "$gate" = success ]; then
+                gate_text="passed"
+              else
+                gate_text="FAILED: fixable CRITICAL or HIGH"
+              fi
+              jq -r --arg arch "$arch" --arg gate "$gate_text" '
+                [.Results[]?.Vulnerabilities[]?] as $v
+                | [.Results[]?.Secrets[]?] as $s
+                | "| \($arch) | \($v|length)"
+                  + " | \($v|map(select((.FixedVersion // "") != ""))|length)"
+                  + " | \($v|map(select((.FixedVersion // "") == ""))|length)"
+                  + ([ "CRITICAL","HIGH","MEDIUM","LOW","UNKNOWN" ] | map(. as $sev | " | \($v|map(select(.Severity == $sev))|length)") | join(""))
+                  + " | \($s|length) | \($gate) |"
+              ' "$report"
+            done
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the reports (artifact)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: trivy-${{ matrix.image }}
+          path: results/*.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Fail if a scan failed (Trivy failure) or the gate found vulnerabilities
+        env:
+          GATE_AMD64: ${{ steps.gate_amd64.outcome }}
+          GATE_ARM64: ${{ steps.gate_arm64.outcome }}
+          FULL_AMD64: ${{ steps.full_amd64.outcome }}
+          FULL_ARM64: ${{ steps.full_arm64.outcome }}
+        run: |
+          set -euo pipefail
+          status=0
+          for arch in amd64 arm64; do
+            case "$arch" in
+              amd64) gate="$GATE_AMD64"; full="$FULL_AMD64" ;;
+              *) gate="$GATE_ARM64"; full="$FULL_ARM64" ;;
+            esac
+            if [ ! -f "results/gate-${{ matrix.image }}-${arch}.json" ]; then
+              echo "::error::${IMAGE} ${arch}: Trivy failed (no gate report)"
+              status=1
+            elif [ "$gate" != success ]; then
+              echo "::error::${IMAGE} ${arch}: fixable CRITICAL or HIGH vulnerabilities (see the summary)"
+              status=1
+            fi
+            if [ "$full" != success ]; then
+              echo "::error::${IMAGE} ${arch}: Trivy failed (full scan)"
+              status=1
+            fi
+          done
+          exit "$status"
+
+  # Opens the issues. Only this job can write issues. It runs when a scan failed (gate or
+  # technical error: the script then finds no vulnerability and opens nothing).
+  issues:
+    needs: scan
+    if: ${{ !cancelled() && needs.scan.result == 'failure' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: trivy-*
+          path: reports
+          merge-multiple: true
+      # One issue per image and per vulnerability, label "sécurité" (created only if missing,
+      # never overwritten). Deduplication: no new issue if one (open or closed) has the same
+      # title; a closed one gets one comment per day while the vulnerability remains (see the script).
+      - name: Open the issues
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >-
+          python3 .github/scripts/trivy_issues.py reports
+          --tag "$TAG"
+          --run-url "$RUN_URL"
+          --expected-images catalog-service,notification-service,frontend

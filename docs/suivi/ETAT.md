@@ -77,12 +77,16 @@ Identifiant : `P<phase>-<numéro>` (ex. `P2-01`). Branche : `phase-<N>/<nom-tach
 | P12-03 | Front : espace vendeur et formulaires | developpeur | `phase-12/front-vendeur` | fusionnée |
 | P12-04 | Front : centres d'intérêt, notifications et catégories | developpeur | `phase-12/front-acheteur-admin` | fusionnée |
 | P12-05 | Front refondu sur le cluster : Playwright, captures et démo | developpeur | `phase-12/front-demo` | fusionnée |
+| P13-01 | Workflow manuel : tests de bout en bout Playwright | developpeur | `phase-13/wf-e2e` | en cours |
+| P13-02 | Workflow manuel : scan de sécurité dynamique (OWASP ZAP) | developpeur | `phase-13/wf-zap` | en cours |
+| P13-03 | Workflow planifié : Trivy quotidien sur les images publiées | developpeur | `phase-13/wf-trivy-nightly` | en cours |
+| P13-04 | Documentation de la CI : schéma, contrat, conformité et plan | developpeur | `phase-13/doc-ci` | à venir |
 
 Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-Aucune tâche d'agent en cours. Phase 12 (issue #61, refonte du front) terminée : P12-01 à P12-05 fusionnées le 21/11/2026. Commentaire de clôture de #61 préparé, à publier avec l'accord de Lucas. Le cluster (en `sha-1123688`) contient des données de parcours après les captures : la veille de la soutenance, suivre « La veille » de `docs/07-soutenance/demo/script-demo.md` (cluster neuf, `deploy.sh all <dernier tag vert>`, `donnees-demo.sh`, `preparer.sh --veille 3`).
+Phase 13 (demande de Lucas du 29/11/2026 : workflows manuels ou planifiés en plus de la CI de chaque push) : P13-01 (Playwright, manuel), P13-02 (OWASP ZAP, manuel) et P13-03 (Trivy quotidien, PA-21) en parallèle sur trois branches, puis audit, fusion, push et lancement de chaque workflow sur GitHub par le chef, puis P13-04 (cicd.md, schéma, conformité, plan de remédiation). La veille de la soutenance : liste « La veille » de `docs/07-soutenance/demo/script-demo.md`.
 
 ## Décisions en attente
 
@@ -93,6 +97,8 @@ Aucune tâche d'agent en cours. Phase 12 (issue #61, refonte du front) terminée
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+29/11/2026 13:16 — Phase 13 ouverte : briefs P13-01 à P13-04.
 
 21/11/2026 11:42 — P12-05 fusionnée : refonte du front déployée sur un cluster neuf en `sha-1123688`, `smoke.sh` 25/25, Playwright 9/9 avec axe (0 violation), 10 captures de soutenance refaites sur les données de démonstration, documents à jour. Phase 12 terminée.
 

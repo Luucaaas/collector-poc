@@ -1,0 +1,131 @@
+# Manual end-to-end tests: the Playwright journeys (frontend/e2e/parcours.spec.ts, axe WCAG A/AA
+# checks included) run in Chromium against the docker compose stack started on the runner.
+# Not triggered by a push: workflow_dispatch only (the GitHub runner cannot reach the local k3d cluster).
+# Same hardening as backend.yml and frontend.yml (pinned actions, read-only token, no repository secret).
+name: e2e
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Tag of the service images to test (sha-<7 hex>, from ghcr.io/luucaaas). Empty: build both images from this commit."
+        required: false
+        default: ""
+        type: string
+
+# One run per workflow and per ref; a manual run is never cancelled by another one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+# Least privilege: read-only access to the repository. Nothing is published, no package access
+# (the service images on GHCR are public).
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      IMAGE_TAG: ${{ inputs.image_tag }}
+      PLAYWRIGHT_JUNIT_OUTPUT_FILE: ${{ github.workspace }}/frontend/e2e-report/junit.xml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      # The tag comes from a user input: it is validated before any use (no shell injection).
+      - name: Validate the image tag input
+        if: ${{ inputs.image_tag != '' }}
+        run: |
+          if ! [[ "$IMAGE_TAG" =~ ^sha-[0-9a-f]{7}$ ]]; then
+            echo "::error::image_tag must look like sha-<7 hex characters> (invalid value)"
+            exit 1
+          fi
+      # With a tag: pull the published images and run them by digest (the immutable reference).
+      # Without a tag: up.sh builds both images from this commit.
+      - name: Pull the published service images (tag input given)
+        if: ${{ inputs.image_tag != '' }}
+        run: |
+          set -euo pipefail
+          for service in catalog-service notification-service; do
+            ref="ghcr.io/luucaaas/${service}:${IMAGE_TAG}"
+            docker pull "$ref"
+            digest_ref="$(docker image inspect --format '{{index .RepoDigests 0}}' "$ref")"
+            echo "$service -> $digest_ref"
+            case "$service" in
+              catalog-service) echo "CATALOG_IMAGE=$digest_ref" >> "$GITHUB_ENV" ;;
+              notification-service) echo "NOTIFICATION_IMAGE=$digest_ref" >> "$GITHUB_ENV" ;;
+            esac
+          done
+      # up.sh generates the random passwords into deploy/compose/.env (never displayed) and waits
+      # until every probe is healthy.
+      - name: Start the stack (docker compose)
+        run: |
+          if [ -n "$IMAGE_TAG" ]; then
+            deploy/compose/up.sh --no-build
+          else
+            deploy/compose/up.sh
+          fi
+      - name: Install the front-end dependencies
+        working-directory: frontend
+        run: npm ci
+      # Chromium in the exact Playwright version of package-lock.json (npx uses the local package).
+      - name: Install Chromium (Playwright from package-lock.json)
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      # run-compose.sh reads the account passwords from deploy/compose/.env into its own process
+      # environment, then Playwright starts Vite (playwright.config.ts webServer) on localhost:5173,
+      # the origin registered in the compose realm. Only parcours.spec.ts runs: captures.spec.ts and
+      # grafana.spec.ts (CAPTURES=1, GRAFANA_CAPTURES=1) need the cluster and are never selected.
+      # Only the list and JUnit reporters run (the repository is public): no HTML report, because on
+      # failure Playwright attaches error-context.md (ARIA snapshot of the page, input values included,
+      # so possibly the password field of the Keycloak form). Trace, screenshot and video are "off".
+      - name: Playwright journeys (parcours.spec.ts, axe included)
+        working-directory: frontend
+        run: |
+          set -o pipefail
+          mkdir -p e2e-report
+          e2e/run-compose.sh --reporter=list,junit --trace=off \
+            2>&1 | tee e2e-report/playwright.log
+      - name: Summary
+        if: always()
+        working-directory: frontend
+        run: |
+          {
+            echo "### End-to-end tests (Playwright, Chromium, docker compose stack)"
+            echo
+            if [ -n "$IMAGE_TAG" ]; then
+              echo "- Service images: \`${IMAGE_TAG}\` (published, run by digest)"
+            else
+              echo "- Service images: built from commit \`${GITHUB_SHA}\`"
+            fi
+            echo "- Commit (front end and tests): \`${GITHUB_SHA}\`"
+            echo "- Playwright: $(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")"
+            echo
+            echo '```'
+            grep -E "^\s+[0-9]+ (passed|failed|skipped|flaky)|^\s+(✓|✘|-|[0-9]+\))" e2e-report/playwright.log || echo "no test result (see the job log)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the test results
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: playwright-results
+          path: |
+            frontend/e2e-report/junit.xml
+            frontend/e2e-report/playwright.log
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Container logs
+        if: failure()
+        working-directory: deploy/compose
+        run: docker compose logs --no-color --timestamps
+      - name: Stop the stack
+        if: always()
+        run: deploy/compose/down.sh --volumes

@@ -77,16 +77,16 @@ Identifiant : `P<phase>-<numéro>` (ex. `P2-01`). Branche : `phase-<N>/<nom-tach
 | P12-03 | Front : espace vendeur et formulaires | developpeur | `phase-12/front-vendeur` | fusionnée |
 | P12-04 | Front : centres d'intérêt, notifications et catégories | developpeur | `phase-12/front-acheteur-admin` | fusionnée |
 | P12-05 | Front refondu sur le cluster : Playwright, captures et démo | developpeur | `phase-12/front-demo` | fusionnée |
-| P13-01 | Workflow manuel : tests de bout en bout Playwright | developpeur | `phase-13/wf-e2e` | en cours |
+| P13-01 | Workflow manuel : tests de bout en bout Playwright | developpeur | `phase-13/wf-e2e` | fusionnée |
 | P13-02 | Workflow manuel : scan de sécurité dynamique (OWASP ZAP) | developpeur | `phase-13/wf-zap` | en cours |
-| P13-03 | Workflow planifié : Trivy quotidien sur les images publiées | developpeur | `phase-13/wf-trivy-nightly` | en cours |
+| P13-03 | Workflow planifié : Trivy quotidien sur les images publiées | developpeur | `phase-13/wf-trivy-nightly` | fusionnée |
 | P13-04 | Documentation de la CI : schéma, contrat, conformité et plan | developpeur | `phase-13/doc-ci` | à venir |
 
 Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-Phase 13 (demande de Lucas du 29/11/2026 : workflows manuels ou planifiés en plus de la CI de chaque push) : P13-01 (Playwright, manuel), P13-02 (OWASP ZAP, manuel) et P13-03 (Trivy quotidien, PA-21) en parallèle sur trois branches, puis audit, fusion, push et lancement de chaque workflow sur GitHub par le chef, puis P13-04 (cicd.md, schéma, conformité, plan de remédiation). La veille de la soutenance : liste « La veille » de `docs/07-soutenance/demo/script-demo.md`.
+P13-01 (Playwright manuel) et P13-03 (Trivy quotidien) fusionnées, ainsi que le correctif `libzstd1` des services (CVE-2026-124851 bloquée par Trivy le 29/11). Contrôler la CI du push, puis lancer `e2e.yml` et `trivy-nightly.yml` sur GitHub (`gh workflow run`) et noter les runs ; P13-02 (ZAP) en aller-retour n° 1 ; puis P13-04 (documentation). La veille de la soutenance : liste « La veille » de `script-demo.md`.
 
 ## Décisions en attente
 
@@ -97,6 +97,8 @@ Phase 13 (demande de Lucas du 29/11/2026 : workflows manuels ou planifiés en pl
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+29/11/2026 13:35 — P13-01 et P13-03 fusionnées, correctif `libzstd1` fusionné ; P13-02 en correction.
 
 29/11/2026 13:16 — Phase 13 ouverte : briefs P13-01 à P13-04.
 

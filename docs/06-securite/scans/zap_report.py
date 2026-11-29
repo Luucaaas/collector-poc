@@ -18,7 +18,7 @@ RISKS = {3: "High", 2: "Medium", 1: "Low", 0: "Informational"}
 THRESHOLDS = {"none": 4, "low": 1, "medium": 2, "high": 3}
 # Scope proof: every site ZAP reports must be an origin of the runner's stack (the same list as
 # the exclusion regex of zap-compose.sh). Anything else fails the job whatever fail_on says.
-# https:// too: rule 10106 (HTTP Only Site) probes the same localhost port over TLS (still the runner).
+# https:// too: rule 10106 (HTTP Only Site) probes the same localhost port over TLS.
 ALLOWED_SITE = re.compile(r"^https?://localhost:(8001|8002|8080|5173)$")
 
 

@@ -80,13 +80,13 @@ Identifiant : `P<phase>-<numéro>` (ex. `P2-01`). Branche : `phase-<N>/<nom-tach
 | P13-01 | Workflow manuel : tests de bout en bout Playwright | developpeur | `phase-13/wf-e2e` | fusionnée |
 | P13-02 | Workflow manuel : scan de sécurité dynamique (OWASP ZAP) | developpeur | `phase-13/wf-zap` | fusionnée |
 | P13-03 | Workflow planifié : Trivy quotidien sur les images publiées | developpeur | `phase-13/wf-trivy-nightly` | fusionnée |
-| P13-04 | Documentation de la CI : schéma, contrat, conformité et plan | developpeur | `phase-13/doc-ci` | en cours |
+| P13-04 | Documentation de la CI : schéma, contrat, conformité et plan | developpeur | `phase-13/doc-ci` | fusionnée |
 
 Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-P13-04 en cours (documentation de la CI : `cicd.md`, schéma, conformité, processus de test, plan de remédiation PA-21 et PA-33). Preuves : e2e 46263760032 (9/9), trivy-nightly 46263777493 (3 images vertes), security-scan 46263790336 (passif) et 46264965615 (complet), correctif `libzstd1` (backend 46261431117 rouge puis 46263077167 vert). La veille de la soutenance : liste « La veille » de `script-demo.md`.
+Aucune tâche d'agent en cours. Phase 13 terminée le 29/11/2026 : cinq workflows (CI backend et frontend à chaque push ; `e2e`, `security-scan` à la demande ; `trivy-nightly` programmé à 03:17 UTC et à la demande). À vérifier : le premier run planifié de `trivy-nightly` (nuit du 29 au 30/11) et, plus tard, la première issue `sécurité` réelle. La veille de la soutenance : liste « La veille » de `docs/07-soutenance/demo/script-demo.md`.
 
 ## Décisions en attente
 
@@ -97,6 +97,8 @@ P13-04 en cours (documentation de la CI : `cicd.md`, schéma, conformité, proce
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+29/11/2026 14:22 — P13-04 fusionnée (documentation de la CI à jour, PA-21 et PA-33 réalisées en partie). Phase 13 terminée.
 
 29/11/2026 14:03 — Les trois workflows de la phase 13 ont un run vert sur GitHub (ZAP après deux corrections : cookies Keycloak en HTTP, sonde HTTPS de la règle 10106) ; P13-04 lancée.
 

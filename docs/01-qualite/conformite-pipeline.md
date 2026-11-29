@@ -118,6 +118,7 @@ Le schéma `img/pipeline-backend.svg` a été régénéré (sources Mermaid modi
 | `publish` ne s'exécute pas hors `main` (P5-03) | [41824083640](https://github.com/Luucaaas/collector-poc/actions/runs/41824083640) (branche `phase-5/ci-publish`) | 7 jobs verts, `publish` sauté |
 | Quality gate SonarCloud (P5-04) | [42037061364](https://github.com/Luucaaas/collector-poc/actions/runs/42037061364) (PR n°1, commit temporaire : module `catalog/demo_gate.py` de 33 lignes sans test) | `sonar (catalog-service)` en échec ; `api/qualitygates/project_status?projectKey=Luucaaas_collector-poc_catalog-service&pullRequest=1` : condition `new_coverage` en ERROR (0,0 % pour un seuil de 80 %) ; les deux `build-scan`, `acceptance` et `publish` sautés. Couverture pytest globale inchangée (94,70 % ≥ 80 %), donc c'est bien SonarCloud qui bloque. Annulé par `git revert`, run vert [42037655092](https://github.com/Luucaaas/collector-poc/actions/runs/42037655092) |
 | `build-scan` bloque sur une vulnérabilité de l'OS (P5-04, constat fortuit) | [42034598196](https://github.com/Luucaaas/collector-poc/actions/runs/42034598196) (PR n°1) | Trivy : CVE-2026-109518 (HIGH) dans `apt` 3.0.3 de l'image de base `python:3.12-slim` (correctif 3.0.4) ; les 2 `build-scan` en échec. Corrigé par la mise à jour du digest de l'image de base (relevé du 05/11/2026), run vert [42037655092](https://github.com/Luucaaas/collector-poc/actions/runs/42037655092) |
+| `build-scan` bloque sur une vulnérabilité de l'OS (29/11/2026, constat réel sur `main`) | [46261431117](https://github.com/Luucaaas/collector-poc/actions/runs/46261431117) (`backend`, commit `24c7d04`) | Trivy : `libzstd1` 1.5.7+dfsg-1, CVE-2026-124851 (HIGH, correctif `1.5.7+dfsg-1+deb13u1`) ; les 2 `build-scan` en échec, `acceptance` et `publish` sautés. Corrigé dans les `Dockerfile` (`--only-upgrade libzstd1`, [rapport-scans.md § 12](../06-securite/rapport-scans.md#12-constat-de-la-ci-du-29112026--libzstd1-dans-les-images-des-services)), run vert [46263077167](https://github.com/Luucaaas/collector-poc/actions/runs/46263077167) (commit `13b41e1`, 11 jobs verts) |
 | Test en échec ou couverture < 80 %, critère d'acceptation en échec | — | Non démontrés par un run rouge (voir tableau de conformité) |
 
 Les commits temporaires des runs rouges ont été annulés par `git revert` sur leur branche ; aucun n'a été poussé sur `main`, et le run de référence n'en contient pas l'effet.
@@ -204,3 +205,72 @@ Les runs cités avant cette date (par exemple 42184897635, 42187473293, 42219458
 | Résumé (image, tags, digest, scans) | Summary (image, tags, digest, scans) | frontend |
 
 Inchangés : « Vitest » (frontend), « Ruff (format) » et les noms des étapes sans texte français. Le résumé du job (`GITHUB_STEP_SUMMARY`) s'intitule désormais « Published image » (au lieu de « Image publiée »), avec les lignes « Digest », « Commit », « Platforms », « Tags » et « Immutable reference ». Le message d'erreur du garde-fou (`frontend.yml:182`) devient « ... points to ... instead of the scanned digest ... ». Dans le texte de ce document, les noms français entre guillemets désignent les étapes telles qu'elles apparaissent dans les journaux des runs cités.
+
+## 8. Workflows à la demande et planifié (phase 13)
+
+Trois workflows complètent la CI de chaque push (`backend.yml`, `frontend.yml`) : [`e2e.yml`](../../.github/workflows/e2e.yml), [`security-scan.yml`](../../.github/workflows/security-scan.yml) et [`trivy-nightly.yml`](../../.github/workflows/trivy-nightly.yml). Leur contrat est la fin de la section 3 de [cicd.md](cicd.md#workflows-à-la-demande-et-planifié-phase-13). Un workflow `workflow_dispatch` ou `schedule` ne peut être lancé qu'une fois son fichier présent sur `main` : toutes les preuves ci-dessous datent donc du 29/11/2026, après la fusion de P13-01 à P13-03. Les durées sont calculées à partir de `createdAt` et `updatedAt` du run (UTC) ; chaque run se relit par `gh run view <id>` et son lien est cité.
+
+### 8.1 Éléments communs au contrat (les trois workflows)
+
+| Élément du contrat | `e2e.yml` | `security-scan.yml` | `trivy-nightly.yml` |
+| --- | --- | --- | --- |
+| Déclenchement hors push et pull request | `workflow_dispatch` seul (`:8`) | `workflow_dispatch` seul (`:17`) | `schedule` `17 3 * * *` (`:13-15`) et `workflow_dispatch` (`:16`) |
+| Concurrence par workflow et ref, sans annulation | `:17-19` | `:39-41` | `:25-27` |
+| Moindre privilège | `contents: read` (`:23-24`) | `contents: read` (`:44-45`) | `contents: read` (`:30-31`) ; `issues: write` pour le seul job `issues` (`:230-232`) |
+| Exécuteur figé, durée bornée | `ubuntu-24.04`, 30 min (`:28-29`) | `ubuntu-24.04`, 60 min (`:53-54`) | `ubuntu-24.04`, 20 min (`scan`, `:45-46`) et 10 min (`issues`, `:228-229`) |
+| Actions épinglées par SHA, `persist-credentials: false` | `:34-37`, `:117` (mêmes SHA que `backend.yml`) | `:56-59`, `:114` | `:189`, `:237-241` |
+| Trivy en binaire vérifié par SHA-256, sans action tierce | — | — | `:67` (`sha256sum --check --strict`, version 0.76.0 comme la CI) |
+| Aucun secret de dépôt | Aucun `secrets.` | Aucun `secrets.` | `GITHUB_TOKEN` seul, dans le job `issues` |
+| Arrêt de la pile même en échec | `down.sh --volumes` sous `if: always()` (`:131`) | idem (`:128`) | — (pas de pile) |
+
+Le contrôle de pinning (`verifier-plan.py`, section « GitHub actions pinned ») parcourt tous les fichiers de `.github/workflows` : les trois nouveaux workflows n'ont aucun `uses:` flottant.
+
+### 8.2 `e2e.yml` : tests de bout en bout (critère 7)
+
+| Élément du contrat | Preuve |
+| --- | --- |
+| Pile `docker compose` du runner puis 9 tests Playwright (`parcours.spec.ts`, axe compris) par `frontend/e2e/run-compose.sh` | Run [46263760032](https://github.com/Luucaaas/collector-poc/actions/runs/46263760032) (`workflow_dispatch` sur `main`, commit `13b41e1`, sans `image_tag`, donc images construites par `up.sh`) : **vert, 9 tests passés en 1,3 min**, durée du run 3 min 18 s |
+| Artefact sans donnée sensible | Un seul artefact, `playwright-results` (1,3 Ko : `junit.xml` et journal), conservé 14 jours ; ni trace, ni rapport HTML, ni capture, ni vidéo (`e2e.yml:80-88`, les traces et `error-context.md` archivent les valeurs saisies et le dépôt est public) |
+| Pile arrêtée | Dernière étape `Stop the stack` exécutée (`always()`) |
+
+Limite : l'entrée `image_tag` (images GHCR exécutées par digest) n'a pas été lancée en conditions réelles ; seule la variante « images construites depuis le commit » l'a été. `captures.spec.ts` et `grafana.spec.ts` dépendent du cluster et ne sont jamais sélectionnés.
+
+### 8.3 `security-scan.yml` : audit dynamique OWASP ZAP (critère 8, PA-33)
+
+Quatre runs, dont deux en échec qui ont mis au jour un défaut réel du workflow, corrigé ensuite (la mise au point fait partie de la preuve : le garde-fou de périmètre a fait échouer le job quand il l'a dû).
+
+| Run | Entrée et commit | Résultat |
+| --- | --- | --- |
+| [46263790336](https://github.com/Luucaaas/collector-poc/actions/runs/46263790336) | `scan_type=passive`, `03bb02c` | **Vert**, 2 min 57 s. Rapports passifs ; 0 jeton et 0 mot de passe dans les rapports |
+| [46264137090](https://github.com/Luucaaas/collector-poc/actions/runs/46264137090) | `both`, `03bb02c` | **Échec** : connexion PKCE d'`alice` refusée (`login form: HTTP 400`). Cause : Keycloak 26 marque ses cookies de session `Secure`, que la bibliothèque `requests` ne renvoie pas en HTTP. Correction de `pkce_login.py` (commit `be1bba7`) |
+| [46264531618](https://github.com/Luucaaas/collector-poc/actions/runs/46264531618) | `both`, `6f043f9` | **Échec du garde-fou de périmètre** : ZAP a vu `https://localhost:8001` et `:8002` (sonde HTTPS de la règle 10106 « HTTP Only Site » sur les ports de la pile du runner). Le contrôle de `zap_report.py` (tout site hors de la pile fait échouer le job) a joué son rôle ; la liste blanche accepte désormais `http` et `https` sur ces ports (commits `f954bac` et `b098675`) |
+| [46264965615](https://github.com/Luucaaas/collector-poc/actions/runs/46264965615) | `both`, `b098675` | **Vert**, 5 min 12 s, les 5 passes (2 passifs sur les API, 1 passif Keycloak, 2 actifs authentifiés). Durées des passes : 32 s, 32 s, 40 s, 49 s, 36 s (`zap-durations.txt`). Artefact `zap-reports` (150 Ko, 30 jours) |
+
+**Alertes du run 46264965615** (comptées dans les JSON de l'artefact, par type d'alerte et par passe) : **0 alerte haute, 7 moyennes, 14 basses, 13 informatives**.
+
+| Passe | Moyennes | Basses | Ce qu'elles sont |
+| --- | --- | --- | --- |
+| Actif `catalog-service` (jeton d'`alice`) | 1 | 2 | « HTTP Only Site » (pas de TLS sur la pile compose) ; CORP et `nosniff` absents |
+| Actif `notification-service` (jeton d'`alice`) | 1 | 2 | idem |
+| Passif `catalog-service` et `notification-service` | 0 | 2 chacun | CORP et `nosniff` absents |
+| Passif Keycloak (page de connexion) | 5 | 6 | CSP de la page de connexion de Keycloak (4 alertes : directive sans repli, joker, `script-src` et `style-src` `unsafe-inline`), absence de jeton anti-CSRF détecté sur le formulaire, cookie sans `HttpOnly`, cookies `SameSite=None`, COEP, COOP, CORP et `Permissions-Policy` absents |
+
+Les alertes ne sont pas des régressions du POC : la pile `docker compose` n'a ni TLS ni Middleware Traefik (le cluster pose HSTS, `nosniff` et CORP, mesure S9) et la page de connexion est celle de Keycloak 26.8.0 (L19 et le plan de remédiation). Détail et explication de chaque alerte : [fiche P13-02](../suivi/taches/P13-02.md) et [rapport-scans.md § 13](../06-securite/rapport-scans.md#13-rejeu-dans-github-actions-le-29112026--security-scan-et-trivy-nightly). Sites vus par ZAP dans tous les rapports : `localhost:8001`, `8002` et `8080` seulement (en HTTP, plus la sonde HTTPS de la règle 10106 sur 8001 et 8002).
+
+Limite : la variante `image_tag` (images GHCR résolues en digest) de `security-scan` n'a pas été lancée en réel. L'exclusion globale de ZAP et le paramètre `url` de la règle Replacer (jeton envoyé aux seules API) ne se prouvent que par un run réel. Le garde-fou de périmètre a été éprouvé par le run 46264531618 ; les rapports du run vert ne contiennent aucun jeton ni mot de passe (compteurs de `mask-results.sh` à 0).
+
+### 8.4 `trivy-nightly.yml` : scan des images publiées, programmé chaque nuit (critère 8, PA-21)
+
+| Élément du contrat | Preuve |
+| --- | --- |
+| Trois images, amd64 et arm64, scan complet et scan porte | Run [46263777493](https://github.com/Luucaaas/collector-poc/actions/runs/46263777493) (`workflow_dispatch`, tag `main`, commit `03bb02c`) : 3 jobs `scan` verts en 30 s environ, durée du run 34 s. Chaque image est scannée à l'identique en amd64 et en arm64 |
+| Décomptes archivés (scan complet, sans `--ignore-unfixed`) | `catalog-service` et `notification-service` : 256 lignes chacun (30 avec correctif, 226 sans ; 53 HIGH, 105 MEDIUM, 83 LOW, 15 UNKNOWN, 0 CRITICAL, 0 secret) ; `frontend` : 1 ligne (MEDIUM, avec correctif). Trois artefacts `trivy-<image>` (408 Ko, 90 Ko, 408 Ko, 30 jours) |
+| Porte (options de la CI) : CRITICAL et HIGH corrigeables | 0 sur les six scans : le run est vert. La veille, le rejeu local de ce workflow avait trouvé `libzstd1` (services, CVE-2026-124851) et `libxml2` (front) dans les images publiées : les services ont été corrigés par `13b41e1` (rapport § 12), le front reconstruit par sa CI (run [46261431053](https://github.com/Luucaaas/collector-poc/actions/runs/46261431053)) |
+| Job `issues` limité à la vraie panne | Sauté dans ce run (`needs.scan.result` ≠ `failure`) ; son comportement (une issue `sécurité` par image et par identifiant, sans doublon ni création si une issue existe ouverte ou fermée) est prouvé par des essais à sec sur les rapports réels (fiche P13-03), pas par une issue réellement ouverte |
+| Déclencheur planifié | Pas encore prouvé : le run ci-dessus est un `workflow_dispatch`. Le scan est programmé chaque nuit à 03:17 UTC (premier run planifié pas encore observé au 29/11/2026) ; le critère de PA-21 (« vert pendant 14 jours ») n'est donc pas atteint |
+
+Remarque : le journal du run signale que Trivy 0.76.2 est disponible, alors que le workflow épingle la 0.76.0 par somme SHA-256, comme la CI de chaque push. Monter la version se fait dans les trois workflows à la fois, avec la nouvelle somme.
+
+### 8.5 Conformité au contrat
+
+Le contrat de [cicd.md](cicd.md) est tenu : les trois workflows ne se déclenchent pas à chaque push, n'ont aucune dépendance avec `publish`, ont le même durcissement que la CI, et produisent des artefacts dont la conservation et le contenu sont décrits dans le tableau du contrat. Écarts assumés, sans correction dans le POC : pile `docker compose` et non cluster (le runner ne joint pas le Mac), pas de TLS ni de Middleware Traefik sur cette pile, artefacts sans trace ni rapport HTML Playwright (dépôt public), concurrence sans annulation, issues non ouvertes en conditions réelles, déclencheur `schedule` non encore éprouvé.

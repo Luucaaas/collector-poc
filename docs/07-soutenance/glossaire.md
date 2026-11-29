@@ -35,7 +35,9 @@ Les termes à employer **exactement** devant un jury technique. Chaque ligne don
 
 | Terme | Définition | Dans le POC |
 | --- | --- | --- |
-| **CI/CD** | Intégration continue (construire et tester à chaque modification) et livraison continue (publier ce qui est validé). | GitHub Actions : `backend.yml` et `frontend.yml` ([cicd.md](../01-qualite/cicd.md)) |
+| **CI/CD** | Intégration continue (construire et tester à chaque modification) et livraison continue (publier ce qui est validé). | GitHub Actions : `backend.yml` et `frontend.yml` à chaque push, plus `e2e.yml`, `security-scan.yml` et `trivy-nightly.yml` à la demande ou chaque nuit ([cicd.md](../01-qualite/cicd.md)) |
+| **`workflow_dispatch`** | Déclencheur GitHub Actions qui lance un workflow **à la main** (onglet Actions ou `gh workflow run`), avec des entrées facultatives. Le fichier doit être sur la branche par défaut. | `e2e.yml` et `security-scan.yml` ; aucun des deux ne tourne à chaque push ([cicd.md](../01-qualite/cicd.md#workflows-à-la-demande-et-planifié-phase-13)) |
+| **`schedule`** | Déclencheur GitHub Actions qui lance un workflow à heure fixe, écrite en cron et en UTC. | `trivy-nightly.yml` : `17 3 * * *`, programmé chaque nuit à 03:17 UTC (premier run planifié pas encore observé au 29/11/2026), le scan Trivy des images publiées |
 | **Tag** | Étiquette lisible d'une image ; elle peut être déplacée. | `sha-<7 caractères du commit>`, jamais réécrit par la CI ; `main` est un repère mobile |
 | **Digest** | Empreinte `sha256:…` calculée sur le contenu d'une image ; immuable. | `deploy.sh` déploie `tag@digest` après vérification sur GHCR ([cicd.md, traçabilité](../01-qualite/cicd.md#4-traçabilité)) |
 | **GHCR** | *GitHub Container Registry* : registre d'images de GitHub. | `ghcr.io/luucaaas/<service>`, paquets publics |
@@ -98,7 +100,7 @@ Les termes à employer **exactement** devant un jury technique. Chaque ligne don
 | **Test d'intégration** | Teste le code avec une vraie dépendance. | testcontainers : PostgreSQL et RabbitMQ jetables |
 | **Test d'acceptation** | Prouve qu'un critère de la user story est satisfait de bout en bout. | 17 tests pytest + httpx, un par critère |
 | **Test de non-régression** | Rejeu de la suite pour vérifier qu'une modification n'a rien cassé. | Toute la suite à chaque push |
-| **Locust, Playwright, Vitest** | Locust : tests de charge ; Playwright : parcours dans un navigateur ; Vitest : tests de composants du front. | Locust et Playwright hors CI ; 221 tests Vitest |
+| **Locust, Playwright, Vitest** | Locust : tests de charge ; Playwright : parcours dans un navigateur ; Vitest : tests de composants du front. | Locust et Playwright hors CI de chaque push (Playwright rejouable dans GitHub par `e2e`) ; 221 tests Vitest |
 | **RFC 9457** | Format standard d'erreur HTTP (*Problem Details*). | Réponses `application/problem+json` |
 | **`correlation_id`** | Identifiant qui suit une requête dans les logs et les événements. | Repris de `X-Request-ID` s'il est valide (128 caractères au plus) |
 

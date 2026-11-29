@@ -96,6 +96,7 @@ Ce guide répond à une question : **pour chacun des 10 critères de la grille, 
 | --- | --- |
 | [Schéma CI/CD](../01-qualite/cicd.md) | Environnements, déclencheurs, jobs de `lint` à `publish`, conditions de blocage, traçabilité par tag et digest, écarts avec la cible. Schémas : [vue d'ensemble](../01-qualite/img/pipeline-cicd.svg) et [détail du job backend](../01-qualite/img/pipeline-backend.svg) |
 | [`backend.yml`](../../.github/workflows/backend.yml) et [`frontend.yml`](../../.github/workflows/frontend.yml) | Le pipeline réel, à chaque push |
+| [`e2e.yml`](../../.github/workflows/e2e.yml), [`security-scan.yml`](../../.github/workflows/security-scan.yml) et [`trivy-nightly.yml`](../../.github/workflows/trivy-nightly.yml) | Trois workflows hors chaîne de publication : tests de bout en bout Playwright, audit dynamique ZAP, scan Trivy des images publiées (programmé chaque nuit à 03:17 UTC, premier run planifié pas encore observé au 29/11/2026 ; l'ouverture d'issue n'est prouvée qu'à sec). Contrat : [cicd.md](../01-qualite/cicd.md#workflows-à-la-demande-et-planifié-phase-13) ; runs de preuve : [conformité, section 8](../01-qualite/conformite-pipeline.md#8-workflows-à-la-demande-et-planifié-phase-13) |
 | [Conformité du pipeline](../01-qualite/conformite-pipeline.md#2-tableau-de-conformité) | Pour chaque élément du schéma, la ligne du workflow et un run qui le prouve |
 | [Déploiement](../../deploy/README.md) | `deploy.sh services <tag>` : image vérifiée sur GHCR avant tout changement, tag et digest, retour arrière automatique |
 
@@ -108,8 +109,9 @@ Ce guide répond à une question : **pour chacun des 10 critères de la grille, 
 | Premier run de référence : durée du pipeline | 5 min 47 s, 9 jobs verts | [conformité du pipeline](../01-qualite/conformite-pipeline.md) |
 | Blocages démontrés | `lint`, `build-scan` (CVE CRITICAL) et quality gate SonarCloud en échec par des runs rouges | [conformité, preuves de blocage](../01-qualite/conformite-pipeline.md#4-preuves-de-blocage) |
 | Déploiement tracé du pod au run de CI | pod, digest, commit, run | [protocole 4](../04-experimentations/04-deploiement/protocole.md) |
+| Workflows à la demande du 29/11/2026 | `e2e` 9 tests sur 9 (run 46263760032) ; `trivy-nightly` vert, 0 vulnérabilité corrigeable (run 46263777493) ; `security-scan` vert, 0 alerte haute (run 46264965615) | [conformité, section 8](../01-qualite/conformite-pipeline.md#8-workflows-à-la-demande-et-planifié-phase-13) |
 
-**Limites assumées.** Déploiement lancé à la main (pas de déploiement continu : Argo CD est dans la cible) ; un seul environnement d'exécution ; tests de charge et Playwright hors CI. Voir la section « Écarts entre le POC et la cible » de [cicd.md](../01-qualite/cicd.md).
+**Limites assumées.** Déploiement lancé à la main (pas de déploiement continu : Argo CD est dans la cible) ; un seul environnement d'exécution ; tests de charge et Playwright hors CI de chaque push (Playwright et ZAP sont rejouables dans GitHub à la demande, sur une pile `docker compose` et non sur le cluster : sans TLS ni Traefik, d'où des alertes « HTTP Only Site », `nosniff` et CORP que le cluster ne présente pas). Voir la section « Écarts entre le POC et la cible » de [cicd.md](../01-qualite/cicd.md).
 
 ## 5. Validation de l'environnement d'exécution
 
@@ -184,7 +186,7 @@ Ce guide répond à une question : **pour chacun des 10 critères de la grille, 
 | Charge (Locust) | tous les seuils respectés | [résumé de la charge](../../tests/load/resultats/20261106-1106/resume.md) |
 | Sécurité (SAST, dépendances, image, audit dynamique) | quality gate SonarCloud passée, Trivy et ZAP rejoués | [rapport des scans](../06-securite/rapport-scans.md) |
 
-**Limites assumées.** Playwright et Locust tournent ponctuellement sur le cluster, hors CI (décision du 31/10/2026) ; le job `acceptance` utilise la pile `docker compose`, pas le cluster.
+**Limites assumées.** Playwright et Locust tournent ponctuellement sur le cluster, hors CI de chaque push (décision du 31/10/2026) ; Playwright est aussi rejouable à la demande dans GitHub (workflow `e2e`, pile `docker compose` du runner) ; le job `acceptance` utilise la pile `docker compose`, pas le cluster.
 
 ## 8. Validation de la remédiation des risques de sécurité
 

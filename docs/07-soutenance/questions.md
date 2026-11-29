@@ -83,6 +83,7 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 | [Q66. Et si GitHub ou le réseau est inaccessible ?](#q66-et-si-github-ou-le-réseau-est-inaccessible-) | Thème — Si la démonstration échoue |
 | [Q67. Et si le pic n'atteint pas 5 réplicas, ou si une requête échoue pendant la suppression du pod ?](#q67-et-si-le-pic-natteint-pas-5-réplicas-ou-si-une-requête-échoue-pendant-la-suppression-du-pod-) | Thème — Si la démonstration échoue |
 | [Q68. Et si le déploiement échoue pendant la démonstration ?](#q68-et-si-le-déploiement-échoue-pendant-la-démonstration-) | Thème — Si la démonstration échoue |
+| [Q69. Pourquoi des workflows manuels ? Pourquoi pas Playwright à chaque push ?](#q69-pourquoi-des-workflows-manuels--pourquoi-pas-playwright-à-chaque-push-) | Thème — Workflows à la demande |
 
 
 ## Critère 1 — Fiabilité du protocole d'expérimentation
@@ -445,7 +446,7 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 
 **À montrer.** [Tableau des types de tests](../01-qualite/processus-test.md#tableau-des-types-de-tests) ; [pyramide](../01-qualite/img/pyramide-tests.svg).
 
-**Limite à reconnaître.** Playwright et Locust ne bloquent pas la livraison.
+**Limite à reconnaître.** Playwright et Locust ne bloquent pas la livraison ; Playwright est aussi rejouable à la demande dans GitHub (Q69).
 
 ### Q30. Pourquoi les tests d'acceptation tournent-ils sur `docker compose` et pas sur le cluster ?
 
@@ -555,7 +556,7 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 
 **À montrer.** [Rapport des scans, écart avec la CI](../06-securite/rapport-scans.md#43-écart-avec-les-contrôles-de-la-ci).
 
-**Limite à reconnaître.** `--ignore-unfixed` écarte les vulnérabilités sans correctif ; le backend n'a pas de Trivy sur le digest publié ni d'arm64 scanné (le front, si). Actions : PA-21 (scan planifié), PA-35 (base d'image minimale).
+**Limite à reconnaître.** `--ignore-unfixed` écarte les vulnérabilités sans correctif ; le job `publish` du backend n'a pas de Trivy sur le digest publié ni d'arm64 scanné avant l'étiquetage (le front, si) ; depuis le 29/11/2026 le workflow `trivy-nightly` scanne les trois images en amd64 et arm64 ; il est programmé chaque nuit à 03:17 UTC (premier run planifié pas encore observé au 29/11/2026), seul un lancement manuel est prouvé, et l'ouverture d'issue n'est prouvée qu'à sec (PA-21 est réalisée en partie). Actions : PA-21 (étape arm64 et 14 jours verts), PA-35 (base d'image minimale).
 
 ### Q39. Où sont les secrets ?
 
@@ -591,7 +592,7 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 
 **À montrer.** [Rapport des scans](../06-securite/rapport-scans.md#3-difficultés-rencontrées-à-garder-pour-loral) ; [avant et après](../06-securite/plan-remediation.md#72-les-corrections-de-p9-02--avant-et-après).
 
-**Limite à reconnaître.** Front et Keycloak : passif seulement ; pas de passe en tant qu'`admin`, ZAP absent de la CI (L13 : PA-33, PA-22).
+**Limite à reconnaître.** Front et Keycloak : passif seulement ; pas de passe en tant qu'`admin`. Depuis le 29/11/2026 ZAP est aussi rejouable à la demande dans GitHub sur la pile `docker compose` (workflow `security-scan`, Q69), mais pas à chaque push, et sans TLS : le reste de L13 est au plan (PA-33, PA-22).
 
 ### Q42. Comment bâtir un plan pour tout le SI alors que l'état de l'existant est inconnu ?
 
@@ -928,3 +929,17 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 **À montrer.** [Protocole 4](../04-experimentations/04-deploiement/protocole.md) ; [script, plan de secours étape 1](demo/script-demo.md).
 
 **Limite à reconnaître.** Le retour arrière ne défait pas les migrations de base (L23, PA-38).
+
+## Thème — Workflows à la demande
+
+### Q69. Pourquoi des workflows manuels ? Pourquoi pas Playwright à chaque push ?
+
+**Critères** : 4, 7, 8.
+
+**À dire.** Parce qu'ils n'ont pas le même rôle que la CI de chaque push. À chaque push, ce qui est rapide et qui bloque : style, tests unitaires, acceptation, scan de l'image. Un test Playwright démarre toute la pile, PostgreSQL, RabbitMQ, Keycloak, les deux services, Vite et Chromium : environ trois minutes. Un scan actif ZAP attaque la pile pendant environ cinq minutes (5 min 12 s en tout), et le scan Trivy d'une image déjà publiée dépend de la base de vulnérabilités du jour, pas du commit : je l'ai programmé chaque nuit à 03:17 UTC, mais le premier run planifié n'est pas encore observé, seul un lancement manuel l'est. Trois workflows, donc : `e2e` et `security-scan` se lancent à la main, `trivy-nightly` est programmé la nuit ; l'ouverture d'une issue de sécurité n'est prouvée qu'à sec, sur les rapports réels. Aucun ne bloque la fusion ni la publication, ils produisent un rapport. Ils testent la pile `docker compose` du runner, pas le cluster, parce que GitHub ne joint pas mon Mac.
+
+**Chiffres.** `e2e` : 9 tests sur 9 en 1,3 min, run 46263760032. `security-scan` : vert, 0 alerte haute, run 46264965615 (deux runs en échec avant lui ont mis au jour un défaut, corrigé ensuite ; l'un d'eux a été arrêté par le garde-fou de périmètre, qui a joué son rôle). `trivy-nightly` : 3 images en amd64 et arm64, 0 vulnérabilité corrigeable, run 46263777493 ([conformité, section 8](../01-qualite/conformite-pipeline.md#8-workflows-à-la-demande-et-planifié-phase-13)).
+
+**À montrer.** [Contrat des workflows à la demande](../01-qualite/cicd.md#workflows-à-la-demande-et-planifié-phase-13) ; [schéma d'ensemble](../01-qualite/img/pipeline-cicd.svg) ; [PA-21 et PA-33 réalisées en partie](../06-securite/plan-remediation.md#73-actions-du-plan-réalisées-en-partie-dans-le-poc-phase-13).
+
+**Limite à reconnaître.** Une régression visible seulement en bout en bout n'est détectée qu'au lancement du workflow, pas à la fusion. La pile compose n'a ni TLS ni Middleware Traefik : les alertes ZAP « HTTP Only Site », `nosniff` et CORP y sont des artefacts de la pile, absents du cluster. Le déclencheur planifié n'est pas encore prouvé (seul un lancement manuel l'est) et le critère de 14 jours verts de PA-21 n'est pas atteint. Les artefacts n'ont ni trace ni rapport HTML Playwright, car le dépôt est public.

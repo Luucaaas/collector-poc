@@ -140,10 +140,22 @@ Détails du déploiement (scripts, chart, retour arrière, observabilité) : [`d
 | Qualité du code d'un service | `services/<service>/` | `uv run ruff check && uv run ruff format --check && uv run mypy --strict src` | |
 | Acceptation (17 critères, un test par critère) | `tests/acceptance/` | `deploy/compose/up.sh`, puis `cd tests/acceptance && uv run pytest` | pile `docker compose` ci-dessous |
 | Front : composants (Vitest) | `frontend/src/` | `cd frontend && npm ci && npm test` | Node 22 |
-| Front : parcours de bout en bout (Playwright : 6 parcours, notification en direct, contrôle d'accessibilité axe) | `frontend/e2e/` | `cd frontend && npm ci && npx playwright install chromium && ./e2e/run-cluster.sh` | cluster déployé, `mkcert -install` fait |
+| Front : parcours de bout en bout (Playwright : 6 parcours, notification en direct, contrôle d'accessibilité axe) | `frontend/e2e/` | `cd frontend && npm ci && npx playwright install chromium && ./e2e/run-cluster.sh` ; ou dans GitHub, sans cluster : `gh workflow run e2e.yml` (pile docker compose du runner, 9 tests sur 9) | cluster déployé, `mkcert -install` fait (pas nécessaire pour le workflow) |
 | Charge et disponibilité (Locust) | `tests/load/` | `tests/load/run.sh` (50 utilisateurs, environ 7 min 30) | cluster déployé |
 
 `run-cluster.sh` et `tests/load/run.sh` lisent les mots de passe dans `deploy/local/.env` sans jamais les afficher. Détails : [`frontend/README.md`](frontend/README.md), [`tests/acceptance/README.md`](tests/acceptance/README.md), [`tests/load/README.md`](tests/load/README.md). Montée en charge de l'HPA et disponibilité (pod supprimé sous charge) : [protocole 5](docs/04-experimentations/05-charge-disponibilite/protocole.md). Les résultats de référence et leurs sources sont dans le [guide du jury](docs/07-soutenance/guide-jury.md).
+
+## Workflows GitHub à la demande ou planifié
+
+En plus de la CI de chaque push (`backend.yml`, `frontend.yml`), trois workflows ne tournent pas à chaque fois (contrat dans [`docs/01-qualite/cicd.md`](docs/01-qualite/cicd.md#workflows-à-la-demande-et-planifié-phase-13), preuves dans [`conformite-pipeline.md`](docs/01-qualite/conformite-pipeline.md#8-workflows-à-la-demande-et-planifié-phase-13)). Ils ne bloquent ni une fusion ni une publication ; ils tournent sur une pile `docker compose` démarrée par le runner (le runner GitHub ne joint pas le cluster du Mac), sans TLS ni Middleware Traefik.
+
+| Workflow | Déclencheur | Commande | Ce qu'il produit |
+| --- | --- | --- | --- |
+| `e2e` | à la main | `gh workflow run e2e.yml` (option `-f image_tag=sha-<7>` pour tester une image publiée) | les 9 tests Playwright, axe compris (9 sur 9, 3 min) ; artefact `playwright-results` (14 jours) |
+| `security-scan` | à la main | `gh workflow run security-scan.yml -f scan_type=both -f fail_on=high` | audit OWASP ZAP passif et actif authentifié (5 min 12 s) ; artefact `zap-reports` (30 jours), résumé des alertes par niveau |
+| `trivy-nightly` | programmé chaque nuit à 03:17 UTC (premier run planifié pas encore observé au 29/11/2026), ou à la main | `gh workflow run trivy-nightly.yml` | Trivy sur les trois images publiées, amd64 et arm64 ; artefacts `trivy-<image>` (30 jours) ; une issue `sécurité` par vulnérabilité CRITICAL ou HIGH corrigeable (ouverture prouvée à sec seulement) |
+
+Un workflow à la demande n'existe pour GitHub que lorsque son fichier est sur `main`. Les artefacts d'un dépôt public sont publics : ils ne contiennent ni trace ni rapport HTML Playwright, et les rapports ZAP sont masqués des jetons.
 
 ## Pile `docker compose` (développement et tests d'acceptation)
 
@@ -188,5 +200,5 @@ deploy/helm              chart Helm générique des services et values par compo
 deploy/keycloak          realm `collector` importé au démarrage
 deploy/compose           pile docker compose (développement et acceptation)
 deploy/k8s               manifestes complémentaires (namespace, configuration de Traefik, vérification HTTPS)
-.github/workflows        pipelines backend.yml et frontend.yml
+.github/workflows        CI de chaque push (backend.yml, frontend.yml) et workflows à la demande ou planifié (e2e.yml, security-scan.yml, trivy-nightly.yml)
 ```

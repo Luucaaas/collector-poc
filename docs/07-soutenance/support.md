@@ -66,7 +66,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 | Visuel | État | Diapositive | Remarque de lisibilité |
 | --- | --- | --- | --- |
-| [`pipeline-cicd.svg`](../01-qualite/img/pipeline-cicd.svg) | Existant, utilisé tel quel | 7 | Rapport 3 : 1, texte lisible en plein écran ; vérifier en projection |
+| [`pipeline-cicd.svg`](../01-qualite/img/pipeline-cicd.svg) | Existant, utilisé tel quel | 7 | Rapport 1,7 : 1 (1 735 × 1 018), texte lisible en plein écran ; schéma enrichi le 29/11/2026 des trois workflows à la demande ; vérifier en projection |
 | [`cycle-devsecops.svg`](../01-qualite/img/cycle-devsecops.svg) | Existant, utilisé tel quel | 11 | Rapport 2,6 : 1, lisible |
 | [`pyramide-tests.svg`](../01-qualite/img/pyramide-tests.svg) | Existant, utilisé tel quel | 10 | Rapport 1,75 : 1, lisible |
 | [`grafana-pic-catalog-service.png`](../04-experimentations/05-charge-disponibilite/resultats/20261111-1930/grafana-pic-catalog-service.png) | Capture de la seconde exécution du protocole 5 (11/11), axe du panneau « Taux d'erreur » corrigé (0 à 2 %) | 8 | Lisible ; remplace celle du 06/11, dont l'axe allait jusqu'à « 10000 % » |
@@ -267,7 +267,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 **Message clé** : le pipeline GitHub Actions suit le schéma, la preuve est écrite ligne par ligne, il bloque la livraison sur un défaut de qualité ou de sécurité et chaque image est traçable jusqu'au commit.
 
-**Contenu** (schéma) : le schéma de livraison de la CI au déploiement par script, avec ses conditions : jobs de `lint` à `acceptance` à chaque push, `sonar` sur `main` et les pull requests, `publish` sur `main` seulement.
+**Contenu** (schéma) : le schéma de livraison de la CI au déploiement par script, avec ses conditions : jobs de `lint` à `acceptance` à chaque push, `sonar` sur `main` et les pull requests, `publish` sur `main` seulement ; en dehors de cette CI, trois workflows hors chaîne de publication (`e2e` et `security-scan` à la demande, `trivy-nightly` programmé chaque nuit à 03:17 UTC (premier run planifié pas encore observé au 29/11/2026)), qui ne la bloquent jamais ; l'ouverture d'issue de `trivy-nightly` n'est prouvée qu'à sec.
 
 **Visuel** : [`pipeline-cicd.svg`](../01-qualite/img/pipeline-cicd.svg), pleine largeur. Le détail des jobs est dit une seule fois, dans l'étape 1b de la démonstration, et dessiné en annexe A1 ([`pipeline-backend.svg`](../01-qualite/img/pipeline-backend.svg)).
 
@@ -279,10 +279,11 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 | Premier run de référence : durée totale 5 min 47 s, 9 jobs verts | [conformité du pipeline](../01-qualite/conformite-pipeline.md) |
 | Run 43064777792 : 8 min 37 s | [script de la démonstration](demo/script-demo.md) |
 | 6 jobs par service | [schéma CI/CD](../01-qualite/cicd.md) |
+| Workflows à la demande du 29/11/2026 : `e2e` 9 tests sur 9 (run 46263760032), `security-scan` vert, 0 alerte haute (run 46264965615), `trivy-nightly` vert (run 46263777493) | [conformité du pipeline, section 8](../01-qualite/conformite-pipeline.md#8-workflows-à-la-demande-et-planifié-phase-13) |
 
 **Critères** : 4 (processus schématisé et pipeline réel), 7 (tests dans le pipeline), 6 (outils qui alimentent les indicateurs), 8 (SAST et SCA bloquants).
 
-**Notes orales** : « Voici le processus de livraison, schématisé, et le pipeline réel qui lui correspond. Pour chaque élément du schéma, un document de conformité donne la ligne du fichier de workflow et un run qui le prouve. Les règles : à chaque push, les contrôles de style, les tests, le scan de l'image et les tests d'acceptation ; l'analyse SonarCloud sur la branche principale et les pull requests, à cause du plan gratuit ; la publication des images uniquement sur la branche principale. Les outils couvrent deux familles : SAST, l'analyse statique du code, avec SonarCloud ; SCA, l'analyse des dépendances et de l'image, avec Trivy. Un défaut bloque tout, et trois blocages sont prouvés par des runs rouges : le lint, le quality gate de Sonar et le scan Trivy. Chaque image porte le tag "sha" du commit et un digest : on remonte du pod au commit. Le détail des étapes, je vous le montre en direct. »
+**Notes orales** : « Voici le processus de livraison, schématisé, et le pipeline réel qui lui correspond. Pour chaque élément du schéma, un document de conformité donne la ligne du fichier de workflow et un run qui le prouve. Les règles : à chaque push, les contrôles de style, les tests, le scan de l'image et les tests d'acceptation ; l'analyse SonarCloud sur la branche principale et les pull requests, à cause du plan gratuit ; la publication des images uniquement sur la branche principale. Les outils couvrent deux familles : SAST, l'analyse statique du code, avec SonarCloud ; SCA, l'analyse des dépendances et de l'image, avec Trivy. Un défaut bloque tout, et trois blocages sont prouvés par des runs rouges : le lint, le quality gate de Sonar et le scan Trivy. Chaque image porte le tag "sha" du commit et un digest : on remonte du pod au commit. Trois workflows à la demande s'y ajoutent, détail en direct. »
 
 **Transition** : « Place à la démonstration : le pipeline, le parcours métier et le pic de charge. »
 
@@ -409,7 +410,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 **Critères** : 7 (processus formalisé, deux types ou plus appliqués), 6 (tests qui alimentent I1, I3 et I5).
 
-**Notes orales** : « Le processus de test est écrit : dix types, et pour chacun l'outil, l'endroit dans le dépôt, le moment d'exécution, le responsable et le critère de succès. Neuf sont appliqués avec des résultats ; le dixième, la non-régression, consiste à rejouer toute la suite à chaque push. La pyramide va de nombreux tests rapides en bas à peu de tests lents en haut. En bas, les tests unitaires, d'intégration et d'API avec pytest : deux cent quatre-vingt-neuf pour le catalogue, deux cent trois pour les notifications, avec de vrais PostgreSQL et RabbitMQ jetables. Au milieu, les dix-sept tests d'acceptation, un par critère, dans le pipeline. Côté front, soixante-deux tests de composants et six parcours dans un vrai navigateur. Enfin la charge et la disponibilité avec Locust, et la sécurité : SAST avec Sonar, SCA avec Trivy, audit dynamique avec ZAP. Playwright et Locust tournent à la demande sur le cluster, hors CI. Tout passe. »
+**Notes orales** : « Le processus de test est écrit : dix types, et pour chacun l'outil, l'endroit dans le dépôt, le moment d'exécution, le responsable et le critère de succès. Neuf sont appliqués avec des résultats ; le dixième, la non-régression, consiste à rejouer toute la suite à chaque push. La pyramide va de nombreux tests rapides en bas à peu de tests lents en haut. En bas, les tests unitaires, d'intégration et d'API avec pytest : deux cent quatre-vingt-neuf pour le catalogue, deux cent trois pour les notifications, avec de vrais PostgreSQL et RabbitMQ jetables. Au milieu, les dix-sept tests d'acceptation, un par critère, dans le pipeline. Côté front, soixante-deux tests de composants et six parcours dans un vrai navigateur. Enfin la charge et la disponibilité avec Locust, et la sécurité : SAST avec Sonar, SCA avec Trivy, audit dynamique avec ZAP. Playwright et Locust tournent à la demande, jamais à chaque push. Tout passe. »
 
 **Transition** : « Parlons maintenant de sécurité, à chaque étape du cycle de développement. »
 
@@ -424,7 +425,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 - Identité : authentification OIDC avec PKCE, JWT validé par chaque service ; la MFA est au plan (PA-02, PA-40).
 - Conteneurs : les services tournent sans droits root ; RabbitMQ et Keycloak restent à traiter (L17, L18).
 - Secrets : aucun secret versionné (`.env` ignoré) ; la recherche de secrets dans l'historique n'est pas en CI (L13).
-- Chaîne : SAST (SonarCloud) et SCA (Trivy) bloquants avant publication ; audit ZAP et Trivy rejoué après corrections.
+- Chaîne : SAST (SonarCloud) et SCA (Trivy) bloquants avant publication ; audit ZAP et Trivy rejoué après corrections ; depuis le 29/11/2026, ZAP à la demande et Trivy programmé chaque nuit à 03:17 UTC (premier run planifié pas encore observé au 29/11/2026), ouverture d'issue prouvée à sec seulement (premières réalisations de PA-33 et de PA-21, parties seulement).
 
 **Visuel** : [`cycle-devsecops.svg`](../01-qualite/img/cycle-devsecops.svg) (huit étapes, de Plan à Monitor), les quatre puces à droite.
 

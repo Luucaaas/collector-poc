@@ -52,6 +52,11 @@ def main() -> int:
     if page.status_code != 200:
         print(f"authorization page: HTTP {page.status_code}", file=sys.stderr)
         return 1
+    if KEYCLOAK.startswith("http://localhost:"):
+        # Keycloak marks its session cookies Secure; browsers still send them to http://localhost
+        # (a secure context), requests does not. Only for the local compose stack of the CI.
+        for cookie in http.cookies:
+            cookie.secure = False
     submit = http.post(
         auth.extract_form_action(page.text),
         data={"username": user, "password": password, "credentialId": ""},

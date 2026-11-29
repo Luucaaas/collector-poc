@@ -17,7 +17,6 @@ coverage/
 playwright-report/
 test-results/
 blob-report/
-frontend/e2e-report/
 
 # Environment and secrets
 .env
@@ -44,3 +43,6 @@ deploy/local/.certs/
 
 # Claude Code agent worktrees (local copies of task branches)
 .claude/worktrees/
+
+# Playwright results of the e2e workflow (frontend/e2e-report/)
+frontend/e2e-report/

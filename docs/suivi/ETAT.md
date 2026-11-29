@@ -80,13 +80,13 @@ Identifiant : `P<phase>-<numéro>` (ex. `P2-01`). Branche : `phase-<N>/<nom-tach
 | P13-01 | Workflow manuel : tests de bout en bout Playwright | developpeur | `phase-13/wf-e2e` | fusionnée |
 | P13-02 | Workflow manuel : scan de sécurité dynamique (OWASP ZAP) | developpeur | `phase-13/wf-zap` | fusionnée |
 | P13-03 | Workflow planifié : Trivy quotidien sur les images publiées | developpeur | `phase-13/wf-trivy-nightly` | fusionnée |
-| P13-04 | Documentation de la CI : schéma, contrat, conformité et plan | developpeur | `phase-13/doc-ci` | à venir |
+| P13-04 | Documentation de la CI : schéma, contrat, conformité et plan | developpeur | `phase-13/doc-ci` | en cours |
 
 Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-P13-01 (Playwright manuel) et P13-03 (Trivy quotidien) fusionnées, ainsi que le correctif `libzstd1` des services (CVE-2026-124851 bloquée par Trivy le 29/11). Contrôler la CI du push, puis lancer `e2e.yml` et `trivy-nightly.yml` sur GitHub (`gh workflow run`) et noter les runs ; P13-02 (ZAP) fusionnée : la lancer en `scan_type=passive` puis `both` ; puis P13-04 (documentation). La veille de la soutenance : liste « La veille » de `script-demo.md`.
+P13-04 en cours (documentation de la CI : `cicd.md`, schéma, conformité, processus de test, plan de remédiation PA-21 et PA-33). Preuves : e2e 46263760032 (9/9), trivy-nightly 46263777493 (3 images vertes), security-scan 46263790336 (passif) et 46264965615 (complet), correctif `libzstd1` (backend 46261431117 rouge puis 46263077167 vert). La veille de la soutenance : liste « La veille » de `script-demo.md`.
 
 ## Décisions en attente
 
@@ -97,6 +97,8 @@ P13-01 (Playwright manuel) et P13-03 (Trivy quotidien) fusionnées, ainsi que le
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+29/11/2026 14:03 — Les trois workflows de la phase 13 ont un run vert sur GitHub (ZAP après deux corrections : cookies Keycloak en HTTP, sonde HTTPS de la règle 10106) ; P13-04 lancée.
 
 29/11/2026 13:43 — P13-02 fusionnée (scan ZAP manuel sur la pile compose du runner, portée bornée, rapports masqués).
 

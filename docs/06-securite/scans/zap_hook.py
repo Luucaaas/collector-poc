@@ -19,7 +19,11 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
-TOKEN_URL = "https://auth.127.0.0.1.sslip.io/realms/collector/protocol/openid-connect/token"
+# Token endpoint: the cluster by default; zap-compose.sh (CI, docker compose stack) overrides it.
+TOKEN_URL = os.environ.get(
+    "ZAP_TOKEN_URL",
+    "https://auth.127.0.0.1.sslip.io/realms/collector/protocol/openid-connect/token",
+)
 CA_FILE = "/ts/rootCA.pem"  # mkcert authority, mounted by run-scans.sh
 RULE = "collector-audit-bearer"
 RENEW_EVERY_SECONDS = 150
@@ -41,6 +45,9 @@ def _set_token(zap: Any, access_token: str) -> None:
         matchstring="Authorization",
         replacement="Bearer " + access_token,
         initiators="",
+        # Optional regex of the URLs that receive the header (the CI sets it so that the token
+        # only goes to the two services); None on the cluster run: every request, as before.
+        url=os.environ.get("ZAP_BEARER_URL_REGEX") or None,
     )
 
 
@@ -52,7 +59,10 @@ def _refresh(refresh_token: str) -> dict[str, Any]:
             "refresh_token": refresh_token,
         }
     ).encode()
-    context = ssl.create_default_context(cafile=CA_FILE)  # TLS verification never disabled
+    if not TOKEN_URL.startswith(("http://", "https://")):
+        raise ValueError("unsupported token URL scheme")
+    # TLS verification never disabled; the mkcert authority is only mounted on the cluster run.
+    context = ssl.create_default_context(cafile=CA_FILE if os.path.isfile(CA_FILE) else None)
     with urllib.request.urlopen(TOKEN_URL, data=body, timeout=15, context=context) as reply:
         payload: dict[str, Any] = json.load(reply)
         return payload

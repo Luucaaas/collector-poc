@@ -242,7 +242,7 @@ zap_setup() {
   # Rule 40026 (DOM-based XSS) is disabled: it launches a Firefox browser in the
   # container, useless on a JSON API, and it exhausted the container memory (ZAP killed during the
   # scan, unrelated: observed during the first two attempts).
-  printf '10020\tWARN\t(Anti-clickjacking, passive rule left at WARN)\n40026\tIGNORE\t(DOM XSS, browser)\n' > "${WORK}/ts/api-scan.conf"
+  cp "${HERE}/api-scan.conf" "${WORK}/ts/api-scan.conf"   # shared with the CI workflow (zap-compose.sh)
   # Trust store: copy of the image's one + mkcert authority (public).
   docker run --rm -v "${WORK}/ts:/ts" --entrypoint sh "$ZAP_IMAGE" -c \
     'cp "$(readlink -f /etc/ssl/certs/java/cacerts)" /ts/cacerts &&
@@ -301,7 +301,7 @@ zap_api() {
     # The tokens stay in shell variables; the password is only given to the command.
     tokens="$(SCAN_USER=alice SCAN_PASSWORD="$ALICE_PW" \
       uv run --quiet --project "${ROOT}/tests/load" python "${HERE}/pkce_login.py")" \
-      || { echo "Login of alice impossible." >&2; return 1; }
+      || { echo "Sign-in of alice failed." >&2; return 1; }
     access="$(printf '%s\n' "$tokens" | sed -n 1p)"
     refresh="$(printf '%s\n' "$tokens" | sed -n 2p)"
     tokens=""

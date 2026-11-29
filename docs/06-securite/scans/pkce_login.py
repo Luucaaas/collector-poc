@@ -20,9 +20,13 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests" / "load"))
 import auth
 
-KEYCLOAK = "https://auth.127.0.0.1.sslip.io/realms/collector/protocol/openid-connect"
+# The cluster by default; zap-compose.sh (CI, docker compose stack) overrides both through
+# SCAN_OIDC_BASE and SCAN_REDIRECT_URI (a redirect URI registered for collector-web in that realm).
+KEYCLOAK = os.environ.get(
+    "SCAN_OIDC_BASE", "https://auth.127.0.0.1.sslip.io/realms/collector/protocol/openid-connect"
+)
 CLIENT_ID = "collector-web"
-REDIRECT_URI = "https://app.127.0.0.1.sslip.io/"
+REDIRECT_URI = os.environ.get("SCAN_REDIRECT_URI", "https://app.127.0.0.1.sslip.io/")
 
 
 def main() -> int:

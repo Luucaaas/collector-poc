@@ -1,0 +1,128 @@
+# P13-02: manual dynamic security scan (OWASP ZAP) of the POC.
+#
+# Never runs on push: only on demand (Actions tab > security-scan > Run workflow, or
+# `gh workflow run security-scan.yml`). It starts the docker compose stack ON THE RUNNER
+# (deploy/compose/up.sh, like the acceptance job of backend.yml) and scans that stack only:
+# nothing else is ever targeted (the GitHub runner cannot reach the local cluster anyway).
+# The scan itself is docs/06-securite/scans/zap-compose.sh, which shares the ZAP image digest,
+# the resource caps, the rule file and the token hook with run-scans.sh (cluster audit).
+#
+# Non-blocking by default: alerts are reported in the job summary and in the artifacts.
+# The `fail_on` input makes the job fail when an alert of that level or above exists. A pass
+# that produces no report, or a token or password found in the reports (the results are then
+# deleted before the upload), always fails the job.
+name: security-scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      scan_type:
+        description: "passive: baseline scans (OpenAPI endpoints, Keycloak login page); active: authenticated attack of both APIs; both: all"
+        type: choice
+        options: [both, passive, active]
+        default: both
+      fail_on:
+        description: "Fail the job if an alert of this level or above exists (none: report only)"
+        type: choice
+        options: [none, low, medium, high]
+        default: none
+      max_scan_minutes:
+        description: "Maximum duration of one active scan, in minutes (1 to 20: two scans must fit in the 60-minute job)"
+        type: string
+        default: "5"
+      image_tag:
+        description: "Empty: build the images from the checked-out commit. Otherwise a tag already published on GHCR (for example sha-1234567)"
+        type: string
+        default: ""
+
+# One run per workflow and per ref; a scan in progress is never cancelled by another one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+# Least privilege: read-only access to the repository (the images on GHCR are public).
+permissions:
+  contents: read
+
+env:
+  UV_PYTHON: "3.12"
+
+jobs:
+  zap:
+    name: zap (docker compose stack)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: tests/load/uv.lock
+      # Inputs reach the shell through the environment, never by interpolation in the script.
+      - name: Validate the inputs
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+          MAX_SCAN_MINUTES: ${{ inputs.max_scan_minutes }}
+        run: |
+          [[ "$MAX_SCAN_MINUTES" =~ ^[0-9]{1,2}$ && "$MAX_SCAN_MINUTES" -ge 1 && "$MAX_SCAN_MINUTES" -le 20 ]] \
+            || { echo "max_scan_minutes must be an integer from 1 to 20." >&2; exit 1; }
+          [[ -z "$IMAGE_TAG" || "$IMAGE_TAG" =~ ^[A-Za-z0-9._-]{1,128}$ ]] \
+            || { echo "image_tag contains characters that are not allowed." >&2; exit 1; }
+      - name: Start the stack (docker compose)
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          if [[ -z "$IMAGE_TAG" ]]; then
+            echo "Building the images from commit ${GITHUB_SHA::7}"
+            deploy/compose/up.sh
+          else
+            echo "Using the published images, tag ${IMAGE_TAG}"
+            # The tag is resolved once to a digest, which is validated and then pulled:
+            # what is scanned is exactly that digest, even if the tag moves meanwhile.
+            for service in catalog-service notification-service; do
+              ref="ghcr.io/luucaaas/${service}:${IMAGE_TAG}"
+              digest="$(docker buildx imagetools inspect "$ref" --format '{{json .Manifest}}' | jq -r '.digest')"
+              [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] \
+                || { echo "Could not resolve a valid digest for ${ref}." >&2; exit 1; }
+              docker pull "ghcr.io/luucaaas/${service}@${digest}"
+              echo "${service}: ${digest}"
+              case "$service" in
+                catalog-service) export CATALOG_IMAGE="ghcr.io/luucaaas/${service}@${digest}" ;;
+                notification-service) export NOTIFICATION_IMAGE="ghcr.io/luucaaas/${service}@${digest}" ;;
+              esac
+            done
+            deploy/compose/up.sh --no-build
+          fi
+      - name: Run the ZAP scans
+        id: scan
+        env:
+          SCAN_TYPE: ${{ inputs.scan_type }}
+          ZAP_MAX_SCAN_MINUTES: ${{ inputs.max_scan_minutes }}
+        run: docs/06-securite/scans/zap-compose.sh "$RUNNER_TEMP/zap-results"
+      # Summary of the alerts per level, then the `fail_on` decision (exit code of the script).
+      - name: Summary and fail_on decision
+        if: ${{ !cancelled() && steps.scan.outcome != 'skipped' }}
+        env:
+          FAIL_ON: ${{ inputs.fail_on }}
+        run: |
+          python3 -I docs/06-securite/scans/zap_report.py "$RUNNER_TEMP/zap-results" \
+            --fail-on "$FAIL_ON" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the ZAP reports
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: zap-reports
+          path: ${{ runner.temp }}/zap-results
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Container logs
+        if: failure()
+        working-directory: deploy/compose
+        # Only the two services and Keycloak: PostgreSQL and RabbitMQ logs could echo credentials
+        # (for example a failed CREATE ROLE at initialisation).
+        run: docker compose logs --no-color --timestamps catalog notification keycloak
+      - name: Stop the stack
+        if: always()
+        run: deploy/compose/down.sh --volumes

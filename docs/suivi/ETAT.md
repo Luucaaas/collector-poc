@@ -104,7 +104,7 @@ P14-03 : `azure.sh check` est vert (`spaincentral`, `Standard_B2s_v2`, fournisse
 
 ## Dernière mise à jour
 
-06/12/2026 18:44 — P14-03 ouverte : prérequis de Lucas faits (azure-cli, `az login`, budget de 20 $US) ; fournisseurs enregistrés ; premier `check` réel vert après trois corrections de `azure.sh` (région, taille, lecture des quotas).
+06/12/2026 18:42 — P14-03 ouverte : prérequis de Lucas faits (azure-cli, `az login`, budget de 20 $US) ; fournisseurs enregistrés ; premier `check` réel vert après trois corrections de `azure.sh` (région, taille, lecture des quotas).
 
 06/12/2026 18:23 — P14-01 fusionnée (audit CONFORME, regex de `DOMAIN` durcie par le chef) ; cluster local reconstruit en `sha-9823eb4`, smoke 25/25, Playwright 9/9.
 

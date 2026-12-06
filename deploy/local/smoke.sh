@@ -3,11 +3,11 @@
 # in the Mac). No token: the cluster has no test Keycloak client (the 17 acceptance
 # tests run in the CI).
 #
-# Usage: deploy/local/smoke.sh   (non-zero exit code if a check fails; docs/07-soutenance/demo/preparer.sh counts the OK and FAIL prefixes)
+# Usage: [DOMAIN=<domain>] deploy/local/smoke.sh   (default domain 127.0.0.1.sslip.io; non-zero exit code if a check fails; docs/07-soutenance/demo/preparer.sh counts the OK and FAIL prefixes)
 set -euo pipefail
 
-API="https://api.127.0.0.1.sslip.io"
-APP="https://app.127.0.0.1.sslip.io"
+API="https://api.${DOMAIN:-127.0.0.1.sslip.io}"
+APP="https://app.${DOMAIN:-127.0.0.1.sslip.io}"
 fail=0
 
 # Waits (up to 60 s) for a URL to answer with the expected code: the Ingress takes a few seconds
@@ -50,7 +50,7 @@ fi
 
 # Audit P9-01 (F-06, F-07). Keycloak: the public host only exposes /realms/ and /resources/; the
 # admin console is no longer reachable from outside (L19), the OpenID configuration still is.
-AUTH="https://auth.127.0.0.1.sslip.io"
+AUTH="https://auth.${DOMAIN:-127.0.0.1.sslip.io}"
 check "keycloak: admin console outside the public host" 404 "${AUTH}/admin/"
 check "keycloak: master realm console outside the public host" 404 "${AUTH}/admin/master/console/"
 check "keycloak: OpenID configuration of the collector realm" 200 "${AUTH}/realms/collector/.well-known/openid-configuration"
@@ -90,7 +90,7 @@ for name in Content-Security-Policy X-Content-Type-Options Strict-Transport-Secu
 done
 # The CSP allows the cluster origins (API and Keycloak): without them, the browser would block the calls.
 csp="$(grep -i '^Content-Security-Policy:' <<< "$headers" || true)"
-if grep -q 'https://api.127.0.0.1.sslip.io' <<< "$csp" && grep -q 'https://auth.127.0.0.1.sslip.io' <<< "$csp"; then
+if grep -qF "$API" <<< "$csp" && grep -qF "$AUTH" <<< "$csp"; then
   printf 'OK    %-55s\n' "front: CSP with the API and Keycloak origins"
 else
   printf 'FAIL  %-55s\n' "front: CSP without the cluster origins" >&2

@@ -51,14 +51,15 @@ export async function login(
 }
 
 /**
- * On the cluster (host `app.127.0.0.1.sslip.io`), the sign-in page must come from
- * `https://auth.127.0.0.1.sslip.io` and be in French. On the compose stack, Keycloak is on
+ * On the cluster (host `app.<domain>`), the sign-in page must come from
+ * `https://auth.<domain>` and be in French. On the compose stack, Keycloak is on
  * localhost: only French is checked.
  */
 async function checkKeycloakPage(page: Page): Promise<void> {
   const url = new URL(page.url());
-  if (new URL(process.env.E2E_BASE_URL ?? "http://localhost").hostname.startsWith("app.")) {
-    expect(url.origin, "origin of the sign-in page").toBe("https://auth.127.0.0.1.sslip.io");
+  const base = new URL(process.env.E2E_BASE_URL ?? "http://localhost");
+  if (base.hostname.startsWith("app.")) {
+    expect(url.origin, "origin of the sign-in page").toBe(base.origin.replace("//app.", "//auth."));
   }
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 }

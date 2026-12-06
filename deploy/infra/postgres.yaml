@@ -1,4 +1,4 @@
-# PostgreSQL: official image, a single-replica StatefulSet, k3s local-path volume.
+# PostgreSQL: official image, a single-replica StatefulSet, volume from the storageClassName below.
 # One instance, three logical databases (catalog_db, notification_db, keycloak) and one role per database.
 # The roles are created on the first start of an empty volume by the initialization script
 # deploy/compose/postgres-init/10-roles.sh (the same as for the docker compose stack), provided by

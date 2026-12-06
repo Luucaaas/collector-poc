@@ -10,15 +10,15 @@
 # The Grafana password is read from the `grafana-admin` Secret, written to a 600 file
 # (netrc format, read by curl) then deleted: never as an argument and never printed.
 #
-# Usage: deploy/local/check-monitoring.sh
+# Usage: [DOMAIN=<domain>] [KUBE_CONTEXT=<context>] deploy/local/check-monitoring.sh
 set -euo pipefail
 
-CTX="k3d-collector"
+CTX="${KUBE_CONTEXT:-k3d-collector}"
 K="kubectl --context ${CTX} -n collector"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DASHBOARD="$(cd "${HERE}/../.." && pwd)/deploy/infra/monitoring/dashboards/collector-service.json"
-API="https://api.127.0.0.1.sslip.io"
-GRAFANA="grafana.127.0.0.1.sslip.io"
+API="https://api.${DOMAIN:-127.0.0.1.sslip.io}"
+GRAFANA="grafana.${DOMAIN:-127.0.0.1.sslip.io}"
 tmp="$(mktemp -d)"
 pf=""
 trap '[[ -z "$pf" ]] || kill "$pf" 2>/dev/null || true; rm -rf "$tmp"' EXIT

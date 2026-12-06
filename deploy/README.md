@@ -76,3 +76,36 @@ kubectl -n collector port-forward svc/keycloak 8080:8080
 - `CSP_CONNECT_SRC` (origines de l'API et de Keycloak de la CSP) est une variable d'environnement du ConfigMap `frontend-config` ;
 - Ingress en mode `root` : hôte `app.`, chemin `/`, sans `Middleware` ;
 - ressources adaptées à nginx (mesuré : 1 mC et 8 Mi par pod au repos) ; HPA de 2 à 5.
+
+## Autre cluster ou autre domaine
+
+Les mêmes scripts déploient sur un autre cluster que k3d (par exemple un AKS éphémère, phase 14), sous un autre domaine. Trois variables d'environnement, dont les valeurs par défaut redonnent exactement le déploiement local :
+
+| Variable | Valeur par défaut | Rôle |
+| --- | --- | --- |
+| `DOMAIN` | `127.0.0.1.sslip.io` | suffixe des hôtes `app.`, `api.`, `auth.`, `grafana.` |
+| `KUBE_CONTEXT` | `k3d-collector` | contexte `kubectl` et Helm |
+| `STORAGE_CLASS` | `local-path` | classe des volumes de PostgreSQL et de RabbitMQ |
+
+```bash
+export DOMAIN=20-1-2-3.sslip.io KUBE_CONTEXT=mon-aks STORAGE_CLASS=managed-csi
+deploy/local/deploy.sh all sha-<commit>
+deploy/local/smoke.sh && deploy/local/check-monitoring.sh && frontend/e2e/run-cluster.sh
+```
+
+`smoke.sh`, `check-monitoring.sh`, `frontend/e2e/run-cluster.sh` et `tests/load/run.sh` (avec `tests/load/config.py`, lu par Locust) lisent les mêmes variables.
+
+**Méthode : rendu par substitution.** Les manifestes et les values versionnés gardent le domaine local en clair (ils restent lisibles, les renvois `fichier:ligne` restent valides). Si `DOMAIN` ou `STORAGE_CLASS` diffèrent des valeurs par défaut, `deploy.sh` écrit dans son répertoire temporaire (supprimé à la sortie) une copie où `sed` remplace la chaîne exacte `127.0.0.1.sslip.io` et les lignes `storageClassName: local-path`, puis applique cette copie : `postgres.yaml`, `rabbitmq.yaml`, `keycloak.yaml`, les values de kube-prometheus-stack, les values du chart et de chaque composant, et le realm Keycloak (URI de redirection). Avec les valeurs par défaut, rien n'est rendu : les fichiers versionnés sont appliqués tels quels.
+
+**Garde-fous.** Les trois variables sont validées avant tout accès au cluster : `DOMAIN` n'accepte que des labels DNS de `[a-z0-9-]` séparés par des points (aucun label vide, ni commençant ou finissant par un tiret) et `STORAGE_CLASS` que `[a-z0-9.-]` (ni point ni tiret en tête ou en fin), `KUBE_CONTEXT` que `[A-Za-z0-9._@:-]`. Une valeur refusée donne le code de sortie 2 sans rien appliquer. `check_prerequisites` affiche le contexte, le domaine et la classe de stockage utilisés.
+
+**Vérifier un rendu sans cluster ni mot de passe** :
+
+```bash
+DOMAIN=20-1-2-3.sslip.io STORAGE_CLASS=managed-csi deploy/local/deploy.sh render /tmp/rendu
+grep -rn -e 127.0.0.1 -e local-path /tmp/rendu   # aucune ligne attendue
+```
+
+`render` écrit les fichiers ci-dessus et rien d'autre : ni `.env`, ni Secret, ni realm (il contient les mots de passe des comptes).
+
+Hors périmètre de ces variables : `cluster.sh` et `traefik-config.yaml` (k3d seulement), `deploy.sh realm`, et les scripts de démonstration de `docs/07-soutenance/demo` (domaine local).

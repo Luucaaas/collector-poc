@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 // The `admin` password comes from the environment; it is set by `evaluate` (as in
 // helpers.ts: its arguments appear neither in the call log nor in errors).
 // No screenshot is taken on the sign-in page. TLS verification stays enabled.
-const GRAFANA = "https://grafana.127.0.0.1.sslip.io";
+const GRAFANA = `https://grafana.${process.env.DOMAIN ?? "127.0.0.1.sslip.io"}`;
 
 interface Capture {
   file: string; // PNG path

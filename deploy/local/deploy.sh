@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Deployment to the k3d cluster `collector`.
 #
-# Usage: deploy/local/deploy.sh infra | realm | monitoring | services <tag> | all <tag>
+# Usage: deploy/local/deploy.sh infra | realm | monitoring | services <tag> | all <tag> | render <directory>
 #   infra: generates the missing passwords in deploy/local/.env, creates or updates the
 #           Secrets and ConfigMaps, applies the deploy/infra manifests (PostgreSQL, RabbitMQ,
 #           Keycloak + `auth.` Ingress) and waits until everything is ready. Safe to rerun.
@@ -21,6 +21,16 @@
 #           generated in .env. Enables the ServiceMonitor of services already deployed. Safe to rerun.
 #   all <tag>: `infra`, `monitoring` then `services <tag>` (so the ServiceMonitor CRD exists
 #           before the services chart creates one).
+#   render <directory>: writes into <directory> the manifests and values as they would be applied
+#           (domain and storage class substituted), without cluster or password: the Keycloak
+#           realm is never written (it holds the account passwords). Used to check a rendering.
+#
+# Optional variables (default = the local k3d cluster, nothing is rendered):
+#   DOMAIN=127.0.0.1.sslip.io   suffix of the app., api., auth. and grafana. hosts
+#   KUBE_CONTEXT=k3d-collector  kubectl and Helm context
+#   STORAGE_CLASS=local-path    storage class of the PostgreSQL and RabbitMQ volumes
+# The versioned files keep the local values: when DOMAIN or STORAGE_CLASS differ from the defaults,
+# a copy is rendered in the temporary directory (sed on the exact local value) and that copy is applied.
 #
 # Optional variable: DEPLOY_VALUES=<Helm values file> is added (`-f`) after the values
 # of each component (services and front end), for `services` and `all`. Used to deploy a deliberately
@@ -28,7 +38,11 @@
 set -euo pipefail
 
 CLUSTER="collector"
-CTX="k3d-${CLUSTER}"
+DEFAULT_DOMAIN="127.0.0.1.sslip.io"
+DEFAULT_STORAGE_CLASS="local-path"
+DOMAIN="${DOMAIN:-$DEFAULT_DOMAIN}"
+STORAGE_CLASS="${STORAGE_CLASS:-$DEFAULT_STORAGE_CLASS}"
+CTX="${KUBE_CONTEXT:-k3d-${CLUSTER}}"
 NS="collector"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
@@ -52,7 +66,50 @@ tmp=""   # temporary directory for the files holding passwords (created by ensur
 
 step() { printf '\n=== %s ===\n' "$*"; }
 
+# Refuses any DOMAIN, STORAGE_CLASS or KUBE_CONTEXT that could inject something into a sed
+# expression, a manifest or a command line. Called before anything touches the cluster.
+validate_settings() {
+  [[ "$DOMAIN" =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)*[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]] \
+    || { echo "Invalid DOMAIN \"${DOMAIN}\": DNS labels of [a-z0-9-], no label starting or ending with a hyphen." >&2; exit 2; }
+  [[ "$STORAGE_CLASS" =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ ]] \
+    || { echo "Invalid STORAGE_CLASS \"${STORAGE_CLASS}\": only [a-z0-9.-]." >&2; exit 2; }
+  [[ "$CTX" =~ ^[A-Za-z0-9._@:-]+$ ]] \
+    || { echo "Invalid KUBE_CONTEXT \"${CTX}\": only [A-Za-z0-9._@:-]." >&2; exit 2; }
+}
+
+# Path of the file to apply: the versioned file itself with the default settings, otherwise a
+# copy rendered in the temporary directory (same relative name under rendered/). The substituted
+# strings are exact: the local domain, and the local storage class in `storageClassName:` lines.
+# Not called in "$(...)" (ensure_tmp must set the global `tmp`): the result is in `rendered_path`.
+rendered_path=""
+render_file() {
+  local src="$1" rel
+  if [[ "$DOMAIN" == "$DEFAULT_DOMAIN" && "$STORAGE_CLASS" == "$DEFAULT_STORAGE_CLASS" ]]; then
+    rendered_path="$src"
+    return 0
+  fi
+  ensure_tmp
+  rel="${src#"${REPO}"/}"
+  rendered_path="${tmp}/rendered/${rel}"
+  mkdir -p "$(dirname "$rendered_path")"
+  sed -e "s/${DEFAULT_DOMAIN//./\\.}/${DOMAIN}/g" \
+      -e "s/^\( *storageClassName: \)${DEFAULT_STORAGE_CLASS}\$/\1${STORAGE_CLASS}/" \
+      "$src" > "$rendered_path"
+}
+
+# Renders the Keycloak realm and the RabbitMQ definitions into ${tmp} (compose stack script),
+# then puts the domain in the realm (redirect URIs). The realm holds the account passwords: it is
+# only written to the 700 temporary directory, never by `render`.
+render_secret_files() {
+  python3 "${COMPOSE_DIR}/render.py" "$ENV_FILE" "$tmp" --cluster
+  if [[ "$DOMAIN" != "$DEFAULT_DOMAIN" ]]; then
+    sed -i.bak "s/${DEFAULT_DOMAIN//./\\.}/${DOMAIN}/g" "${tmp}/collector-realm.json"
+    rm -f "${tmp}/collector-realm.json.bak"
+  fi
+}
+
 check_prerequisites() {
+  echo "Kubernetes context: ${CTX}; domain: ${DOMAIN}; storage class: ${STORAGE_CLASS}"
   for tool in kubectl python3 openssl curl; do
     command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }
   done
@@ -131,7 +188,7 @@ create_secrets() {
   step "Secrets and ConfigMaps"
   ensure_tmp
   # Keycloak realm (without test client) and RabbitMQ definitions: rendered by the compose stack script.
-  python3 "${COMPOSE_DIR}/render.py" "$ENV_FILE" "$tmp" --cluster
+  render_secret_files
   local key
   for key in POSTGRES_PASSWORD CATALOG_DB_PASSWORD NOTIFICATION_DB_PASSWORD KEYCLOAK_DB_PASSWORD KEYCLOAK_ADMIN_PASSWORD; do
     write_value "$key"
@@ -157,10 +214,13 @@ infra() {
   generate_env
   create_secrets
   step "Infrastructure manifests"
-  $K apply -f "${INFRA_DIR}/postgres.yaml" -f "${INFRA_DIR}/rabbitmq.yaml"
+  render_file "${INFRA_DIR}/postgres.yaml"; local postgres_yaml="$rendered_path"
+  render_file "${INFRA_DIR}/rabbitmq.yaml"; local rabbitmq_yaml="$rendered_path"
+  render_file "${INFRA_DIR}/keycloak.yaml"; local keycloak_yaml="$rendered_path"
+  $K apply -f "$postgres_yaml" -f "$rabbitmq_yaml"
   # PostgreSQL first: Keycloak needs its `keycloak` database.
   $K rollout status statefulset/postgres --timeout=300s
-  $K apply -f "${INFRA_DIR}/keycloak.yaml"
+  $K apply -f "$keycloak_yaml"
   $K rollout status statefulset/rabbitmq --timeout=300s
   $K rollout status deployment/keycloak --timeout=600s
   wait_openid
@@ -173,11 +233,11 @@ wait_openid() {
   step "Keycloak HTTPS check"
   # The realm is imported before Keycloak is ready; the Ingress takes a few seconds to appear.
   for _ in $(seq 1 30); do
-    code=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' "https://auth.127.0.0.1.sslip.io/realms/collector/.well-known/openid-configuration" || true)
+    code=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' "https://auth.${DOMAIN}/realms/collector/.well-known/openid-configuration" || true)
     [[ "$code" == 200 ]] && break
     sleep 2
   done
-  echo "https://auth.127.0.0.1.sslip.io/realms/collector/.well-known/openid-configuration : HTTP ${code}"
+  echo "https://auth.${DOMAIN}/realms/collector/.well-known/openid-configuration : HTTP ${code}"
   [[ "$code" == 200 ]] || exit 1
 }
 
@@ -193,7 +253,7 @@ realm() {
   generate_env
   ensure_tmp
   step "keycloak-realm Secret"
-  python3 "${COMPOSE_DIR}/render.py" "$ENV_FILE" "$tmp" --cluster
+  render_secret_files
   apply_secret create secret generic keycloak-realm \
     --from-file=collector-realm.json="${tmp}/collector-realm.json"
   step "Stopping Keycloak"
@@ -216,7 +276,7 @@ realm() {
   $K rollout status deployment/keycloak --timeout=600s
   wait_openid
   local scopes
-  scopes="$(curl -s --max-time 10 "https://auth.127.0.0.1.sslip.io/realms/collector/.well-known/openid-configuration" \
+  scopes="$(curl -s --max-time 10 "https://auth.${DOMAIN}/realms/collector/.well-known/openid-configuration" \
     | python3 -c 'import json,sys; print(" ".join(json.load(sys.stdin)["scopes_supported"]))')"
   echo "scopes_supported : ${scopes}"
 }
@@ -253,8 +313,9 @@ monitoring() {
 
   step "kube-prometheus-stack ${STACK_VERSION}"
   # The CRDs (including ServiceMonitor) are installed by the chart itself (first install).
+  render_file "${MON_DIR}/kube-prometheus-stack.yaml"
   $H upgrade --install kps "$STACK_CHART" --version "$STACK_VERSION" \
-    -f "${MON_DIR}/kube-prometheus-stack.yaml" --wait --timeout 10m
+    -f "$rendered_path" --wait --timeout 10m
   wait_exists pod prometheus-kps-prometheus-0
   $K wait --for=condition=Ready pod/prometheus-kps-prometheus-0 --timeout=300s
   $K get crd servicemonitors.monitoring.coreos.com >/dev/null
@@ -285,13 +346,13 @@ monitoring() {
   step "Grafana HTTPS check"
   local code="" anon=""
   for _ in $(seq 1 60); do
-    code=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' "https://grafana.127.0.0.1.sslip.io/api/health" || true)
+    code=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' "https://grafana.${DOMAIN}/api/health" || true)
     [[ "$code" == 200 ]] && break
     sleep 2
   done
   # Without credentials, the API must refuse (anonymous access disabled).
-  anon=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' "https://grafana.127.0.0.1.sslip.io/api/search" || true)
-  echo "https://grafana.127.0.0.1.sslip.io/api/health: HTTP ${code}; /api/search without credentials: HTTP ${anon}"
+  anon=$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' "https://grafana.${DOMAIN}/api/search" || true)
+  echo "https://grafana.${DOMAIN}/api/health: HTTP ${code}; /api/search without credentials: HTTP ${anon}"
   [[ "$code" == 200 && "$anon" == 401 ]] || exit 1
   $K get pods | grep -E 'kps|prometheus|grafana' || true
 }
@@ -442,6 +503,12 @@ services() {
     echo "Extra values: $(basename "$DEPLOY_VALUES")"
   fi
 
+  # Chart default values (host, issuer, CORS origin): rendered for another domain, passed first
+  # with `-f` so the per-component files and DEPLOY_VALUES still override them.
+  local chart_values=()
+  render_file "${CHART_DIR}/values.yaml"
+  [[ "$rendered_path" == "${CHART_DIR}/values.yaml" ]] || chart_values=(-f "$rendered_path")
+
   # 2. Current Helm revisions, so we can roll back.
   previous=()   # globals: read by rollback_all
   updated=()
@@ -456,7 +523,8 @@ services() {
     updated[i]=1
     sm_args=()
     if [[ $has_crd -eq 1 && "$svc" != frontend ]]; then sm_args=(--set serviceMonitor.enabled=true); fi
-    $H upgrade --install "$svc" "$CHART_DIR" -f "${VALUES_DIR}/${svc}.yaml" ${extra_args[@]+"${extra_args[@]}"} \
+    render_file "${VALUES_DIR}/${svc}.yaml"
+    $H upgrade --install "$svc" "$CHART_DIR" ${chart_values[@]+"${chart_values[@]}"} -f "$rendered_path" ${extra_args[@]+"${extra_args[@]}"} \
       --set image.tag="$tag" --set image.digest="${digest[i]}" ${sm_args[@]+"${sm_args[@]}"} \
       --wait --timeout 5m || { failed=1; break; }
     $K rollout status "deployment/${svc}" --timeout=180s || { failed=1; break; }
@@ -487,11 +555,29 @@ services() {
   $K get deploy,hpa,pods
 }
 
+# Writes into $1 the files `deploy.sh` would apply, with the current DOMAIN and STORAGE_CLASS.
+# No cluster, no password: the Keycloak realm (account passwords) and the Secrets are not written.
+render() {
+  local out="${1:-}" src rel
+  [[ -n "$out" ]] || { echo "Usage: $0 render <directory>" >&2; exit 2; }
+  mkdir -p "$out"
+  for src in "${INFRA_DIR}/postgres.yaml" "${INFRA_DIR}/rabbitmq.yaml" "${INFRA_DIR}/keycloak.yaml" \
+             "${MON_DIR}/kube-prometheus-stack.yaml" "${CHART_DIR}/values.yaml" "${VALUES_DIR}"/*.yaml; do
+    render_file "$src"
+    rel="${src#"${REPO}"/}"
+    mkdir -p "${out}/$(dirname "$rel")"
+    cp "$rendered_path" "${out}/${rel}"
+  done
+  echo "Rendered files written to ${out} (domain ${DOMAIN}, storage class ${STORAGE_CLASS})."
+}
+
+validate_settings
 case "${1:-}" in
+  render) render "${2:-}" ;;
   infra) infra ;;
   realm) realm ;;
   services) services "${2:-}" ;;
   monitoring) monitoring ;;
   all) check_images "${2:-}"; infra; monitoring; services "${2:-}" ;;
-  *) echo "Usage: $0 infra | realm | monitoring | services <tag> | all <tag>" >&2; exit 2 ;;
+  *) echo "Usage: $0 infra | realm | monitoring | services <tag> | all <tag> | render <directory>" >&2; exit 2 ;;
 esac

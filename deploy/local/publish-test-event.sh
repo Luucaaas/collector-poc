@@ -18,7 +18,7 @@
 set -euo pipefail
 
 CLUSTER="collector"
-K="kubectl --context k3d-${CLUSTER} -n collector"
+K="kubectl --context ${KUBE_CONTEXT:-k3d-${CLUSTER}} -n collector"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ENV_FILE="${HERE}/.env"
 

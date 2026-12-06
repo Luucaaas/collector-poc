@@ -7,12 +7,13 @@ the variable, never its value.
 
 import os
 
-API_HOST = "https://api.127.0.0.1.sslip.io"
+DOMAIN = os.environ.get("DOMAIN", "127.0.0.1.sslip.io")
+API_HOST = f"https://api.{DOMAIN}"
 CATALOG = f"{API_HOST}/catalog/api/v1"
 NOTIFICATION = f"{API_HOST}/notification/api/v1"
-KEYCLOAK = "https://auth.127.0.0.1.sslip.io/realms/collector/protocol/openid-connect"
+KEYCLOAK = f"https://auth.{DOMAIN}/realms/collector/protocol/openid-connect"
 CLIENT_ID = "collector-web"
-REDIRECT_URI = "https://app.127.0.0.1.sslip.io/"
+REDIRECT_URI = f"https://app.{DOMAIN}/"
 
 
 def ca_bundle() -> str | bool:

@@ -1,4 +1,4 @@
-# RabbitMQ: official image, a single-replica StatefulSet, k3s local-path volume.
+# RabbitMQ: official image, a single-replica StatefulSet, volume from the storageClassName below.
 # Users, vhost and permissions come from the definitions file rendered by
 # deploy/compose/render.py (`rabbitmq-definitions` Secret), loaded by rabbitmq.conf
 # (`rabbitmq-config` ConfigMap): no `guest` user, one user per service.

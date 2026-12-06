@@ -84,14 +84,14 @@ Identifiant : `P<phase>-<numéro>` (ex. `P2-01`). Branche : `phase-<N>/<nom-tach
 | P13-03 | Workflow planifié : Trivy quotidien sur les images publiées | developpeur | `phase-13/wf-trivy-nightly` | fusionnée |
 | P13-04 | Documentation de la CI : schéma, contrat, conformité et plan | developpeur | `phase-13/doc-ci` | fusionnée |
 | P14-00 | CVE du scan Trivy nocturne (OpenSSL, BusyBox) et cache de build | developpeur | `phase-14/cve-nocturne` | fusionnée |
-| P14-01 | Déploiement paramétré : domaine, contexte, classe de stockage | developpeur | `phase-14/deploiement-parametre` | en cours |
+| P14-01 | Déploiement paramétré : domaine, contexte, classe de stockage | developpeur | `phase-14/deploiement-parametre` | fusionnée |
 | P14-02 | Script `deploy/azure/azure.sh` : cluster AKS éphémère | developpeur | `phase-14/azure-script` | fusionnée |
 
 Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-P14-00 et P14-02 fusionnées. Les issues #62 à #68 sont fermées (Trivy vert sur `sha-9823eb4`, run 47677719958). P14-01 est en cours chez le développeur (non-régression locale en `sha-9823eb4`). Ensuite : audit et fusion de P14-01, puis P14-03 avec Lucas. Il fait d'abord `brew install azure-cli`, `az login` et le budget à 20 € ; ensuite, `azure.sh check`, puis `up`, `smoke.sh`, Playwright et `down`, et on vérifie qu'il ne reste rien de facturé.
+P14-00, P14-01 et P14-02 fusionnées ; le cluster local est en `sha-9823eb4` (smoke 25/25). Prochaine étape, P14-03 avec Lucas : `brew install azure-cli`, `az login` et le budget à 20 €, faits par lui ; puis `deploy/azure/azure.sh check` (confirmer la version de Kubernetes, les champs d'`az`, `--ssh-access` et le nom de l'abonnement), `up sha-9823eb4`, Playwright `run-cluster.sh` avec `DOMAIN`, `down`, et la vérification que rien ne reste facturé. Les scripts de démonstration (`docs/07-soutenance/demo/`) gardent le domaine local en dur : à paramétrer en P14-03 s'ils doivent servir sur Azure.
 
 ## Décisions en attente
 
@@ -103,6 +103,8 @@ P14-00 et P14-02 fusionnées. Les issues #62 à #68 sont fermées (Trivy vert su
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+06/12/2026 18:23 — P14-01 fusionnée (audit CONFORME, regex de `DOMAIN` durcie par le chef) ; cluster local reconstruit en `sha-9823eb4`, smoke 25/25, Playwright 9/9.
 
 06/12/2026 18:16 — P14-02 fusionnée après deux audits (trois écarts mineurs corrigés par le chef) ; issues #62 à #68 fermées après le scan Trivy vert sur les images `sha-9823eb4`.
 

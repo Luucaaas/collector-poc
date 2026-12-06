@@ -14,8 +14,8 @@
 #            neither exists any more. Exits with an error otherwise.
 #   plan:   prints the az, helm and kubectl commands `up` would run. Runs nothing, needs no `az`.
 #
-# Variables (defaults in parentheses): AZ_LOCATION (francecentral), RG (rg-collector-poc),
-# CLUSTER (aks-collector), NODE_COUNT (2), NODE_VM_SIZE (Standard_B2ms), K8S_VERSION (1.35, minor
+# Variables (defaults in parentheses): AZ_LOCATION (spaincentral), RG (rg-collector-poc),
+# CLUSTER (aks-collector), NODE_COUNT (2), NODE_VM_SIZE (Standard_B2s_v2), K8S_VERSION (1.35, minor
 # alias: AKS picks the latest GA patch), ALLOW_CIDR (operator public IP /32; 0.0.0.0/0 opens
 # everything and prints a warning), ALLOW_ANY_SUBSCRIPTION=1 (skips the "Azure for Students" check).
 set -euo pipefail
@@ -25,15 +25,15 @@ set -euo pipefail
 TRAEFIK_CHART_VERSION="42.4.1"
 TRAEFIK_CHART_REPO="https://traefik.github.io/charts"
 
-AZ_LOCATION="${AZ_LOCATION:-francecentral}"
+AZ_LOCATION="${AZ_LOCATION:-spaincentral}"
 RG="${RG:-rg-collector-poc}"
 CLUSTER="${CLUSTER:-aks-collector}"
 NODE_COUNT="${NODE_COUNT:-2}"
-NODE_VM_SIZE="${NODE_VM_SIZE:-Standard_B2ms}"
+NODE_VM_SIZE="${NODE_VM_SIZE:-Standard_B2s_v2}"
 # AKS GA 2026-03, end of life 2027-03 (Microsoft Learn "supported Kubernetes versions"), same minor as the local k3s.
 K8S_VERSION="${K8S_VERSION:-1.35}"
 EXPECTED_SUBSCRIPTION="Azure for Students"
-# ESTIMATE (euros per hour, 2 x B2ms + OS disks + Standard load balancer and public IP + data disks).
+# ESTIMATE (euros per hour, 2 x B2s_v2 + OS disks + Standard load balancer and public IP + data disks).
 # AKS Free tier: control plane at no cost. Check the real figure in Cost Management.
 COST_EUR_PER_HOUR="0.30"
 
@@ -154,6 +154,14 @@ check_subscription() {
     fail "the active subscription is not '${EXPECTED_SUBSCRIPTION}'. Select it with 'az account set', or set ALLOW_ANY_SUBSCRIPTION=1 knowingly."
   fi
   ok "active subscription: ${name}"
+  # A new subscription has its resource providers unregistered: quotas then come back empty.
+  local p state
+  for p in Microsoft.Compute Microsoft.ContainerService Microsoft.Network Microsoft.Storage; do
+    state=$(az provider show -n "$p" --query registrationState -o tsv 2>/dev/null) || fail "az provider show ${p} failed."
+    [[ "$state" == Registered ]] \
+      || fail "resource provider ${p} is '${state}': run 'az provider register --namespace ${p}' once (free, creates nothing)."
+  done
+  ok "resource providers registered (Compute, ContainerService, Network, Storage)"
 }
 
 # The Azure policy "Allowed resource deployment regions" lists the permitted regions.
@@ -184,7 +192,7 @@ check_quota() {
   need=$((NODE_COUNT * vcpus))
   for quota in "$family" cores; do
     read -r cur lim < <(az vm list-usage -l "$AZ_LOCATION" \
-      --query "[?name.value=='${quota}'] | [0].[currentValue,limit]" -o tsv)
+      --query "[?name.value=='${quota}'] | [0].join(' ', [currentValue, limit])" -o tsv)
     [[ -n "${lim:-}" ]] || fail "quota '${quota}' not found in ${AZ_LOCATION}."
     # Quotas are returned as integers (possibly with a trailing ".0").
     cur=${cur%.*}

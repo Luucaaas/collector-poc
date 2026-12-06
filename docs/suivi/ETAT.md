@@ -85,24 +85,26 @@ Identifiant : `P<phase>-<numéro>` (ex. `P2-01`). Branche : `phase-<N>/<nom-tach
 | P13-04 | Documentation de la CI : schéma, contrat, conformité et plan | developpeur | `phase-13/doc-ci` | fusionnée |
 | P14-00 | CVE du scan Trivy nocturne (OpenSSL, BusyBox) et cache de build | developpeur | `phase-14/cve-nocturne` | fusionnée |
 | P14-01 | Déploiement paramétré : domaine, contexte, classe de stockage | developpeur | `phase-14/deploiement-parametre` | fusionnée |
+| P14-03 | Premier déploiement réel sur AKS | chef (avec Lucas) | main | en cours |
 | P14-02 | Script `deploy/azure/azure.sh` : cluster AKS éphémère | developpeur | `phase-14/azure-script` | fusionnée |
 
 Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-P14-00, P14-01 et P14-02 fusionnées ; le cluster local est en `sha-9823eb4` (smoke 25/25). Prochaine étape, P14-03 avec Lucas : `brew install azure-cli`, `az login` et le budget à 20 €, faits par lui ; puis `deploy/azure/azure.sh check` (confirmer la version de Kubernetes, les champs d'`az`, `--ssh-access` et le nom de l'abonnement), `up sha-9823eb4`, Playwright `run-cluster.sh` avec `DOMAIN`, `down`, et la vérification que rien ne reste facturé. Les scripts de démonstration (`docs/07-soutenance/demo/`) gardent le domaine local en dur : à paramétrer en P14-03 s'ils doivent servir sur Azure.
+P14-03 : `azure.sh check` est vert (`spaincentral`, `Standard_B2s_v2`, fournisseurs enregistrés). Prochaine action : `deploy/azure/azure.sh up sha-9823eb4`, **seulement avec l'accord explicite de Lucas** (dépense). Ensuite `smoke.sh` et Playwright avec `DOMAIN`, puis `down`, et vérifier qu'il ne reste rien.
 
 ## Décisions en attente
 
 | Sujet | Qui décide | Remarque |
 | --- | --- | --- |
 | Acceptation du cluster local k3d pour le critère 5 | Lucas (question à l'intervenant) | Repli préparé en phase 14 : AKS éphémère sur Azure for Students (remplace Oracle OKE, ADR 0009 à venir) |
-| Création d'un budget avec une alerte à 20 € dans Azure, et installation de `azure-cli` avec `az login` | Lucas (son compte) | Avant P14-03 |
 | Réponse à « avez-vous réalisé ce POC seul, avec quels outils ? » | Lucas | Le chef ne la rédige pas : question d'honnêteté personnelle, à préparer avant les répétitions |
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+06/12/2026 18:44 — P14-03 ouverte : prérequis de Lucas faits (azure-cli, `az login`, budget de 20 $US) ; fournisseurs enregistrés ; premier `check` réel vert après trois corrections de `azure.sh` (région, taille, lecture des quotas).
 
 06/12/2026 18:23 — P14-01 fusionnée (audit CONFORME, regex de `DOMAIN` durcie par le chef) ; cluster local reconstruit en `sha-9823eb4`, smoke 25/25, Playwright 9/9.
 

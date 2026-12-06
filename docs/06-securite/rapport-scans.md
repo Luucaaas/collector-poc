@@ -286,4 +286,44 @@ Deux workflows de la phase 13 rejouent une partie de cet audit sans le Mac (cont
 
 Rien de nouveau par rapport aux sections 10.1 et 10.2 : aucune injection, aucune alerte haute, aucune fuite de jeton. Les alertes propres à la pile compose ne sont pas des régressions.
 
-**Scan des images publiées par `trivy-nightly`**, lancé à la main (run [46263777493](https://github.com/Luucaaas/collector-poc/actions/runs/46263777493), tag `main` ; le déclencheur planifié n'est pas encore observé au 29/11/2026) : Trivy 0.76.0, trois images, amd64 et arm64. Scan complet : 256 lignes pour chaque service (30 avec correctif, 226 sans ; 53 HIGH, 0 CRITICAL, 0 secret), 1 ligne MEDIUM pour le front. Scan porte (CRITICAL et HIGH avec correctif) : 0. Le décompte est de 256 lignes par service, contre 201 le 11/11/2026 (§ 10.2) : 226 sans correctif (contre 201) et 30 avec correctif. L'écart (base de vulnérabilités et paquets Debian qui ont évolué) n'a pas été analysé ligne à ligne ; il illustre le besoin d'un scan répété, puisqu'une image publiée avec une CI verte se dégrade sans qu'on la touche (F-01).
+**Scan des images publiées par `trivy-nightly`**, lancé à la main (run [46263777493](https://github.com/Luucaaas/collector-poc/actions/runs/46263777493), tag `main` ; le déclencheur planifié a été observé le 01/12/2026 : échec, § 14) : Trivy 0.76.0, trois images, amd64 et arm64. Scan complet : 256 lignes pour chaque service (30 avec correctif, 226 sans ; 53 HIGH, 0 CRITICAL, 0 secret), 1 ligne MEDIUM pour le front. Scan porte (CRITICAL et HIGH avec correctif) : 0. Le décompte est de 256 lignes par service, contre 201 le 11/11/2026 (§ 10.2) : 226 sans correctif (contre 201) et 30 avec correctif. L'écart (base de vulnérabilités et paquets Debian qui ont évolué) n'a pas été analysé ligne à ligne ; il illustre le besoin d'un scan répété, puisqu'une image publiée avec une CI verte se dégrade sans qu'on la touche (F-01).
+
+## 14. Constat du scan nocturne du 01/12/2026 : OpenSSL et BusyBox (P14-00)
+
+**Constat.** C'est la première détection réelle de `trivy-nightly.yml` (PA-21) : le workflow échoue chaque nuit depuis le 01/12/2026 (runs 46743393565, 47017132022, 47264698849, 47516575550, 47645776792) et ouvre 7 issues `sécurité`, une par image et par identifiant, sans doublon sur les cinq nuits :
+
+| Issues | Image | Vulnérabilité | Paquets | Version corrigée |
+| --- | --- | --- | --- | --- |
+| #62 | front | CVE-2026-124709 (OpenSSL) | Alpine : `libcrypto3`, `libssl3` | 3.5.9-r2 |
+| #66, #68 | `catalog-service`, `notification-service` | CVE-2026-124709 (OpenSSL) | Debian : `libssl3t64`, `openssl`, `openssl-provider-legacy` | 3.5.10-1~deb13u1 |
+| #63 | front | CVE-2026-107494 (OpenSSL) | Alpine : `libcrypto3`, `libssl3` | 3.5.10-r0 |
+| #65, #67 | `catalog-service`, `notification-service` | CVE-2026-107494 (OpenSSL) | Debian : `libssl3t64`, `openssl`, `openssl-provider-legacy` | 3.5.10-1~deb13u1 |
+| #64 | front | CVE-2026-140044 (BusyBox) | `busybox`, `busybox-binsh`, `ssl_client` | 1.37.0-r32 |
+
+La preuve que le workflow ouvre une issue (jusque-là vérifiée à sec) est donc apportée par un run réel.
+
+**Cause.** Deux défauts se cumulent.
+
+1. *Le cache de build masque les correctifs.* Les builds qui publient utilisent le cache GitHub Actions (`cache-from: type=gha`, `backend.yml:298`, `frontend.yml:129`). Une couche `RUN apk upgrade` ou `RUN apt-get ...` dont le texte n'a pas changé est reprise du cache : « reconstruire l'image » ne met alors rien à jour. Le front avait pourtant déjà `apk upgrade`, et il est resté vulnérable.
+2. *La mise à jour des services était ciblée.* La ligne `apt-get install --only-upgrade zlib1g libzstd1` ne mettait à jour que deux paquets : chaque nouvelle CVE d'un autre paquet Debian (ici OpenSSL) exigeait une nouvelle modification du Dockerfile (limite L25, déjà rencontrée avec `zlib1g` puis `libzstd1`, §§ 10 et 12).
+
+**Correction.**
+
+- Services (`Dockerfile:20`) : `apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*` met à jour **tous** les paquets Debian (le nombre de lignes du fichier est inchangé, le commentaire des lignes 17 à 19 est adapté).
+- Les trois Dockerfiles nomment l'étage final `runtime` (`AS runtime`), et les deux étapes de build qui publient passent `no-cache-filters: runtime` à `docker/build-push-action` (entrée vérifiée dans l'`action.yml` du commit épinglé, v7.4.0 : « Do not cache specified stages »). Les couches de mise à jour des paquets sont refaites à chaque publication ; l'étage `builder` (uv, npm) reste en cache. Le `docker build` du job `build-scan` (`backend.yml:159`) et du job `frontend` (`frontend.yml:59`) n'utilise déjà aucun cache.
+- Base des services : le digest `python:3.12-slim` épinglé (`e695ab18…`, image du 05/11/2026) est conservé. Le digest le plus récent du tag (`5b5fe805…`, image du 24/11/2026) n'a que 12 jours le 06/12/2026 : il ne respecte pas la règle des 14 jours et n'est pas adopté. La mise à jour des paquets dans l'image compense.
+- Ajout d'une ligne dans chaque workflow : les références `backend.yml:<n>` (n ≥ 300) et `frontend.yml:<n>` (n ≥ 131) de la documentation et de `verifier-plan.py` ont été décalées de 1.
+
+**Preuve locale** (Trivy 0.76.0, binaire macOS vérifié par SHA-256 ; options de la porte de la CI : `--scanners vuln,secret --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1` ; builds amd64 `--no-cache`, le 06/12/2026) :
+
+| Image | Avant (Dockerfile de `main`) | Après |
+| --- | --- | --- |
+| `catalog-service` | code 1 : 6 HIGH (`libssl3t64`, `openssl`, `openssl-provider-legacy`, CVE-2026-107494 et CVE-2026-124709, correction en 3.5.10-1~deb13u1) | code 0, 0 vulnérabilité (`libssl3t64` 3.5.10-1~deb13u1, `zlib1g` et `libzstd1` corrigés) |
+| `notification-service` | non rejoué (Dockerfile identique à celui de `catalog-service`, à une ligne près) | code 0, 0 vulnérabilité |
+| `frontend` | code 0 : l'`apk upgrade` d'un build sans cache récupère déjà les correctifs du jour | code 0, 0 vulnérabilité (nginx 1.30.7) |
+
+Le résultat « avant » du front prouve que le défaut est bien le cache, non la commande : `apk upgrade` suffit quand elle est exécutée. Le cache `gha` de GitHub n'est pas reproductible en local ; la preuve de l'effet de `no-cache-filters` est faite avec le cache de BuildKit local (`docker buildx build`, image `catalog-service`) : un second build sans changement reprend la couche `[runtime 2/8] RUN apt-get update && apt-get upgrade ...` du cache (`CACHED`), alors qu'avec `--no-cache-filter runtime` cette couche est exécutée de nouveau et les couches de l'étage `builder` (`uv sync`) restent `CACHED`.
+
+**Constat sur la CI de la branche : `react-router` 8.5.0.** Le run frontend 47675080254 de la branche échoue à l'étape `npm audit --omit=dev --audit-level=high` : deux avis HIGH, GHSA-2rq8-3rm6-2w8f et GHSA-qhgm-jj2j-75wj, qui touchent `react-router` de 8.0.0 à moins de 8.5.1 (premier correctif : 8.5.1). Le front passe à `react-router` **8.5.2** (version exacte dans `frontend/package.json`, `package-lock.json` mis à jour par `npm install --ignore-scripts`) plutôt qu'à la 8.5.3 : la 8.5.2 date du 18/11/2026 (18 jours), la 8.5.3 du 24/11/2026 (12 jours), et la règle du projet exige des versions publiées depuis au moins 14 jours ; son pair `react` (`>=19.2.7`) accepte React 19.3.1. L'application est une SPA sans rendu serveur : le premier avis (SSR) ne la concerne pas directement, mais la porte bloque tout HIGH, et c'est voulu. Après correction : `npm audit --omit=dev --audit-level=high` sans vulnérabilité, ESLint sans avertissement, 221 tests Vitest passés, build du bundle principal à 312,91 Ko.
+
+**Reste à prouver en CI.** Le premier run nocturne vert après la fusion (les issues #62 à #68 seront fermées à ce moment-là) et le run backend et frontend du commit de fusion. L'étape arm64 du `publish` backend et les 14 nuits vertes de PA-21 ne sont pas faites : PA-21 reste réalisée en partie.

@@ -267,7 +267,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 **Message clé** : le pipeline GitHub Actions suit le schéma, la preuve est écrite ligne par ligne, il bloque la livraison sur un défaut de qualité ou de sécurité et chaque image est traçable jusqu'au commit.
 
-**Contenu** (schéma) : le schéma de livraison de la CI au déploiement par script, avec ses conditions : jobs de `lint` à `acceptance` à chaque push, `sonar` sur `main` et les pull requests, `publish` sur `main` seulement ; en dehors de cette CI, trois workflows hors chaîne de publication (`e2e` et `security-scan` à la demande, `trivy-nightly` programmé chaque nuit à 03:17 UTC (premier run planifié pas encore observé au 29/11/2026)), qui ne la bloquent jamais ; l'ouverture d'issue de `trivy-nightly` n'est prouvée qu'à sec.
+**Contenu** (schéma) : le schéma de livraison de la CI au déploiement par script, avec ses conditions : jobs de `lint` à `acceptance` à chaque push, `sonar` sur `main` et les pull requests, `publish` sur `main` seulement ; en dehors de cette CI, trois workflows hors chaîne de publication (`e2e` et `security-scan` à la demande, `trivy-nightly` programmé chaque nuit à 03:17 UTC (premier run planifié du 01/12/2026 en échec, qui a ouvert les issues #62 à #68)), qui ne la bloquent jamais.
 
 **Visuel** : [`pipeline-cicd.svg`](../01-qualite/img/pipeline-cicd.svg), pleine largeur. Le détail des jobs est dit une seule fois, dans l'étape 1b de la démonstration, et dessiné en annexe A1 ([`pipeline-backend.svg`](../01-qualite/img/pipeline-backend.svg)).
 
@@ -425,7 +425,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 - Identité : authentification OIDC avec PKCE, JWT validé par chaque service ; la MFA est au plan (PA-02, PA-40).
 - Conteneurs : les services tournent sans droits root ; RabbitMQ et Keycloak restent à traiter (L17, L18).
 - Secrets : aucun secret versionné (`.env` ignoré) ; la recherche de secrets dans l'historique n'est pas en CI (L13).
-- Chaîne : SAST (SonarCloud) et SCA (Trivy) bloquants avant publication ; audit ZAP et Trivy rejoué après corrections ; depuis le 29/11/2026, ZAP à la demande et Trivy programmé chaque nuit à 03:17 UTC (premier run planifié pas encore observé au 29/11/2026), ouverture d'issue prouvée à sec seulement (premières réalisations de PA-33 et de PA-21, parties seulement).
+- Chaîne : SAST (SonarCloud) et SCA (Trivy) bloquants avant publication ; audit ZAP et Trivy rejoué après corrections ; depuis le 29/11/2026, ZAP à la demande et Trivy programmé chaque nuit à 03:17 UTC (premier run planifié du 01/12/2026 en échec, qui a ouvert les issues #62 à #68) (premières réalisations de PA-33 et de PA-21, parties seulement).
 
 **Visuel** : [`cycle-devsecops.svg`](../01-qualite/img/cycle-devsecops.svg) (huit étapes, de Plan à Monitor), les quatre puces à droite.
 

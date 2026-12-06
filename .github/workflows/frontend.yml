@@ -128,6 +128,7 @@ jobs:
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,scope=frontend,mode=max
+          no-cache-filters: runtime
       - name: Install Trivy (official release, SHA-256 checksum verified)
         run: |
           set -euo pipefail

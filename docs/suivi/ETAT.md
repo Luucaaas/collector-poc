@@ -83,14 +83,14 @@ Identifiant : `P<phase>-<numéro>` (ex. `P2-01`). Branche : `phase-<N>/<nom-tach
 | P13-02 | Workflow manuel : scan de sécurité dynamique (OWASP ZAP) | developpeur | `phase-13/wf-zap` | fusionnée |
 | P13-03 | Workflow planifié : Trivy quotidien sur les images publiées | developpeur | `phase-13/wf-trivy-nightly` | fusionnée |
 | P13-04 | Documentation de la CI : schéma, contrat, conformité et plan | developpeur | `phase-13/doc-ci` | fusionnée |
-| P14-00 | CVE du scan Trivy nocturne (OpenSSL, BusyBox) et cache de build | developpeur | `phase-14/cve-nocturne` | en cours |
+| P14-00 | CVE du scan Trivy nocturne (OpenSSL, BusyBox) et cache de build | developpeur | `phase-14/cve-nocturne` | fusionnée |
 | P14-01 | Déploiement paramétré : domaine, contexte, classe de stockage | developpeur | `phase-14/deploiement-parametre` | à faire |
 
 Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-P14-00 confiée au développeur, sur la branche `phase-14/cve-nocturne`. Le scan `trivy-nightly` échoue depuis le 01/12 et a ouvert les issues #62 à #68 (OpenSSL, BusyBox). Ensuite : audit, fusion, CI verte et nouveau tag publié. Puis P14-01, qui vérifiera la non-régression locale avec ce tag (les deux tâches utilisent Docker : elles s'enchaînent, pour ne pas saturer les 8 Go de la VM). Les issues #62 à #68 seront fermées après le premier run nocturne vert.
+P14-00 fusionnée et poussée. Ensuite, vérifier la CI de `main` et noter le tag publié. Puis rédiger le brief de P14-02 (décision du chef : certificat mkcert généré sur le Mac pour `*.<IP>.sslip.io`, car sslip.io n'est pas dans la Public Suffix List et la limite de Let's Encrypt y est partagée) et lancer P14-01 (non-régression locale avec le nouveau tag). Les issues #62 à #68 seront fermées après le premier run nocturne vert.
 
 ## Décisions en attente
 
@@ -102,6 +102,8 @@ P14-00 confiée au développeur, sur la branche `phase-14/cve-nocturne`. Le scan
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+06/12/2026 17:57 — P14-00 fusionnée après deux audits (le dernier écart corrigé par le chef) : `apt-get upgrade` complet, étape `runtime` sans cache de build, `react-router` 8.5.2 ; CI de la branche entièrement verte (acceptance 17/17, Trivy et `npm audit` à 0).
 
 06/12/2026 17:36 — Phase 14 ouverte : briefs P14-00 (7 issues Trivy nocturnes, cause : cache de build) et P14-01 ; P14-00 lancée.
 

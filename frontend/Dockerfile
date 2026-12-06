@@ -10,7 +10,7 @@ RUN npm run build
 
 # Stage 2: runtime image. Official unprivileged nginx (user 101, port 8080),
 # pinned by digest (base nginx 1.30.6, stable branch). It only holds dist/ and the configuration.
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03 AS runtime
 # Traceability (docs/01-qualite/cicd.md, section 4): the commit and the repository can be read with `docker inspect`.
 ARG GIT_SHA=unknown
 LABEL org.opencontainers.image.revision=$GIT_SHA \

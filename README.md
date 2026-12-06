@@ -153,7 +153,7 @@ En plus de la CI de chaque push (`backend.yml`, `frontend.yml`), trois workflows
 | --- | --- | --- | --- |
 | `e2e` | à la main | `gh workflow run e2e.yml` (option `-f image_tag=sha-<7>` pour tester une image publiée) | les 9 tests Playwright, axe compris (9 sur 9, 3 min) ; artefact `playwright-results` (14 jours) |
 | `security-scan` | à la main | `gh workflow run security-scan.yml -f scan_type=both -f fail_on=high` | audit OWASP ZAP passif et actif authentifié (5 min 12 s) ; artefact `zap-reports` (30 jours), résumé des alertes par niveau |
-| `trivy-nightly` | programmé chaque nuit à 03:17 UTC (premier run planifié pas encore observé au 29/11/2026), ou à la main | `gh workflow run trivy-nightly.yml` | Trivy sur les trois images publiées, amd64 et arm64 ; artefacts `trivy-<image>` (30 jours) ; une issue `sécurité` par vulnérabilité CRITICAL ou HIGH corrigeable (ouverture prouvée à sec seulement) |
+| `trivy-nightly` | programmé chaque nuit à 03:17 UTC (premier run planifié observé le 01/12/2026 : échec, issues #62 à #68), ou à la main | `gh workflow run trivy-nightly.yml` | Trivy sur les trois images publiées, amd64 et arm64 ; artefacts `trivy-<image>` (30 jours) ; une issue `sécurité` par vulnérabilité CRITICAL ou HIGH corrigeable (ouverture prouvée par un run réel : issues #62 à #68) |
 
 Un workflow à la demande n'existe pour GitHub que lorsque son fichier est sur `main`. Les artefacts d'un dépôt public sont publics : ils ne contiennent ni trace ni rapport HTML Playwright, et les rapports ZAP sont masqués des jetons.
 

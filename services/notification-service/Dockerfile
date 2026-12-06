@@ -9,15 +9,15 @@ COPY src ./src
 RUN uv sync --frozen --no-dev --no-editable
 
 # Stage 2: runtime image, without uv or development tools, non-root user
-FROM python:3.12-slim@sha256:e695ab189fa2d082b1c61c69a6b888a5adeca61ceeccad107b1ed2a125721a9e
+FROM python:3.12-slim@sha256:e695ab189fa2d082b1c61c69a6b888a5adeca61ceeccad107b1ed2a125721a9e AS runtime
 # Traceability (docs/01-qualite/cicd.md, section 4): the commit and the repository can be read with `docker inspect`.
 ARG GIT_SHA=unknown
 LABEL org.opencontainers.image.revision=$GIT_SHA \
       org.opencontainers.image.source=https://github.com/Luucaaas/collector-poc
-# zlib1g (DSA-6613-1, audit P9-01) and libzstd1 (CVE-2026-124851, CI of 29/11/2026): fixed Debian
-# packages that the pinned base image does not contain yet. Content depends on the repositories at
-# build time (limit L25): remove this line as soon as a fixed python:3.12-slim digest is 14 days old.
-RUN apt-get update && apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 && rm -rf /var/lib/apt/lists/*
+# All Debian packages are upgraded (not only a few): the pinned base image lags behind the security
+# fixes (zlib1g, libzstd1, OpenSSL...). The CI builds this stage with no-cache-filters: runtime, so the
+# layer is redone at every build (limit L25). Remove it once a fixed python:3.12-slim digest is 14 days old.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 --no-create-home app
 # pip is not used at runtime (the dependencies are in /app/.venv, built by uv): removing it
 # removes its CVEs from the image (audit P9-01, F-03) and prevents installing a package in a compromised container.

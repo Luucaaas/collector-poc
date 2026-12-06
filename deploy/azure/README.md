@@ -72,6 +72,14 @@ Estimation : environ **0,30 € par heure** tant que le cluster existe (2 nœuds
 - **Lecture des quotas** : `az vm list-usage ... -o tsv` sur `[currentValue,limit]` renvoie une valeur par ligne. La requête utilise donc `join(' ', ...)`.
 - **Version de Kubernetes** : `az aks get-versions` propose bien 1.35, ainsi que 1.34 à 1.37 (1.36 par défaut).
 - **Options** : `--ssh-access` est accepté. Le nom de l'abonnement est bien « Azure for Students ».
+- **MFA** : la stratégie du tenant exige la MFA pour toute opération d'écriture (`AADSTS50076` sur `az group create`). Si `up` s'arrête sur cette erreur, relancer `az logout` puis `az login` en validant le second facteur. `check` ne la détecte pas, car il ne fait que lire.
+- **Premier cycle complet** (06/12/2026), en `sha-9823eb4` :
+  - `up` en 549 s, dont 257 s pour la création d'AKS et 278 s pour `deploy.sh all` ;
+  - `smoke.sh` 25/25 ;
+  - Playwright 9/9 ;
+  - `down` en 503 s ;
+  - cluster facturé environ 30 minutes.
+- **Network Watcher** : après `down`, il reste le groupe `NetworkWatcherRG` (ressource `NetworkWatcher_spaincentral`). Azure le crée automatiquement avec le premier réseau virtuel de la région. Il est hors projet, sans coût tant qu'il n'est pas utilisé, et `down` n'y touche pas.
 
 ## Limites
 

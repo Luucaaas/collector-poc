@@ -92,7 +92,7 @@ Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-P14-03 : `azure.sh check` est vert (`spaincentral`, `Standard_B2s_v2`, fournisseurs enregistrés). Prochaine action : `deploy/azure/azure.sh up sha-9823eb4`, **seulement avec l'accord explicite de Lucas** (dépense). Ensuite `smoke.sh` et Playwright avec `DOMAIN`, puis `down`, et vérifier qu'il ne reste rien.
+P14-03 : le premier cycle complet sur AKS est réussi le 06/12/2026 (`up` en 549 s, smoke 25/25, Playwright 9/9, `down` en 503 s, plus rien de facturé). Restent : le coût réel à relever dans Cost Management à partir du 07/12, puis P14-04 (protocole 6, ADR 0009, documents d'architecture, de soutenance et CLAUDE.md). Facultatif, à proposer à Lucas : rejouer le protocole 5 (HPA, suppression d'un pod sous charge) sur AKS.
 
 ## Décisions en attente
 
@@ -103,6 +103,8 @@ P14-03 : `azure.sh check` est vert (`spaincentral`, `Standard_B2s_v2`, fournisse
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+06/12/2026 19:16 — P14-03 : premier déploiement réel sur AKS. Un premier `up` a été bloqué par la MFA du tenant, sans aucune ressource créée ; après reconnexion, `up` en 549 s, smoke 25/25, Playwright 9/9 ; `down` en 503 s, plus rien du projet n'est facturé (reste `NetworkWatcherRG`, créé automatiquement par Azure et gratuit).
 
 06/12/2026 18:42 — P14-03 ouverte : prérequis de Lucas faits (azure-cli, `az login`, budget de 20 $US) ; fournisseurs enregistrés ; premier `check` réel vert après trois corrections de `azure.sh` (région, taille, lecture des quotas).
 

@@ -84,13 +84,14 @@ Identifiant : `P<phase>-<numéro>` (ex. `P2-01`). Branche : `phase-<N>/<nom-tach
 | P13-03 | Workflow planifié : Trivy quotidien sur les images publiées | developpeur | `phase-13/wf-trivy-nightly` | fusionnée |
 | P13-04 | Documentation de la CI : schéma, contrat, conformité et plan | developpeur | `phase-13/doc-ci` | fusionnée |
 | P14-00 | CVE du scan Trivy nocturne (OpenSSL, BusyBox) et cache de build | developpeur | `phase-14/cve-nocturne` | fusionnée |
-| P14-01 | Déploiement paramétré : domaine, contexte, classe de stockage | developpeur | `phase-14/deploiement-parametre` | à faire |
+| P14-01 | Déploiement paramétré : domaine, contexte, classe de stockage | developpeur | `phase-14/deploiement-parametre` | en cours |
+| P14-02 | Script `deploy/azure/azure.sh` : cluster AKS éphémère | developpeur | `phase-14/azure-script` | en cours |
 
 Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-P14-00 fusionnée et poussée. Ensuite, vérifier la CI de `main` et noter le tag publié. Puis rédiger le brief de P14-02 (décision du chef : certificat mkcert généré sur le Mac pour `*.<IP>.sslip.io`, car sslip.io n'est pas dans la Public Suffix List et la limite de Let's Encrypt y est partagée) et lancer P14-01 (non-régression locale avec le nouveau tag). Les issues #62 à #68 seront fermées après le premier run nocturne vert.
+P14-01 et P14-02 confiées en parallèle au développeur (fichiers distincts : `deploy/local` et `deploy/azure` ; seule P14-01 utilise Docker). P14-01 vérifie la non-régression locale au tag `sha-9823eb4`, publié par la CI de la fusion de P14-00. P14-02 ne crée aucune ressource Azure. Ensuite : audits, fusions, puis P14-03 avec Lucas (`azure-cli`, `az login` et le budget à 20 € faits par lui). Les issues #62 à #68 seront fermées après le premier run nocturne vert.
 
 ## Décisions en attente
 
@@ -102,6 +103,8 @@ P14-00 fusionnée et poussée. Ensuite, vérifier la CI de `main` et noter le ta
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+06/12/2026 18:03 — Brief P14-02 (TLS par mkcert : sslip.io absent de la Public Suffix List) ; P14-01 et P14-02 lancées.
 
 06/12/2026 17:57 — P14-00 fusionnée après deux audits (le dernier écart corrigé par le chef) : `apt-get upgrade` complet, étape `runtime` sans cache de build, `react-router` 8.5.2 ; CI de la branche entièrement verte (acceptance 17/17, Trivy et `npm audit` à 0).
 

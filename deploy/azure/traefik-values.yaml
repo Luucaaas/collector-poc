@@ -1,0 +1,28 @@
+# Values of the official Traefik chart on AKS (installed by deploy/azure/azure.sh).
+# Same settings as deploy/k8s/traefik-config.yaml (the k3s HelmChartConfig of the local cluster):
+#  - permanent HTTP -> HTTPS redirect at the `web` entry point;
+#  - default certificate: the `mkcert-wildcard` Secret of kube-system (TLSStore `default`).
+# The load balancer's `loadBalancerSourceRanges` is NOT set here: it holds the operator's public
+# IP, so azure.sh passes it with --set-json at install time. Nothing is open to the Internet
+# unless ALLOW_CIDR says so explicitly.
+
+deployment:
+  replicas: 1
+
+ports:
+  web:
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+
+tlsStore:
+  default:
+    defaultCertificate:
+      secretName: mkcert-wildcard
+
+service:
+  spec:
+    type: LoadBalancer

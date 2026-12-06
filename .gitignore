@@ -46,3 +46,6 @@ deploy/local/.certs/
 
 # Playwright results of the e2e workflow (frontend/e2e-report/)
 frontend/e2e-report/
+
+# AKS ephemeral cluster (P14-02): separate kubeconfig, never versioned
+deploy/azure/.kubeconfig

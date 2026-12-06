@@ -104,7 +104,7 @@ P14-00 et P14-02 fusionnées. Les issues #62 à #68 sont fermées (Trivy vert su
 
 ## Dernière mise à jour
 
-06/12/2026 18:44 — P14-02 fusionnée après deux audits (trois écarts mineurs corrigés par le chef) ; issues #62 à #68 fermées après le scan Trivy vert sur les images `sha-9823eb4`.
+06/12/2026 18:16 — P14-02 fusionnée après deux audits (trois écarts mineurs corrigés par le chef) ; issues #62 à #68 fermées après le scan Trivy vert sur les images `sha-9823eb4`.
 
 06/12/2026 18:03 — Brief P14-02 (TLS par mkcert : sslip.io absent de la Public Suffix List) ; P14-01 et P14-02 lancées.
 

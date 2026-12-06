@@ -4,6 +4,8 @@
 
 ## Phase en cours
 
+**Phase 14 ouverte le 06/12/2026** (décision de Lucas) : déploiement éphémère sur Azure AKS (abonnement Azure for Students, 90 € de crédit jusqu'au 20/11/2027). Le cluster est créé à la demande, déployé avec le même chart, puis supprimé après usage. Tâches : P14-00 (CVE du scan nocturne, préalable), P14-01 (déploiement paramétré), P14-02 (`deploy/azure/azure.sh`), P14-03 (premier déploiement réel, en présence de Lucas), P14-04 (protocole 6, ADR 0009, documentation).
+
 **Phase 10 terminée le 12/11/2026** (soutenance) pour la part du chef et des agents : README et guide du jury (P10-01), démo de 6 min outillée (P10-02), support de 20 min et diaporama de 23 diapositives (P10-03, https://claude.ai/artifact/MdhpZcHvTz1qiuib1BMHoU, privé), 68 questions probables et glossaire de 79 termes (P10-04), protocole 5 rejoué le 11/11. **Restent à Lucas** : vidéo de secours, 2 ou 3 répétitions minutées, réponse à « avez-vous réalisé ce POC seul, avec quels outils ? », relecture des références juridiques « à confirmer » et des montants des échelles d'impact, acceptation des risques résiduels R-01, R-30 et R-34, cluster reconstruit la veille (liste « La veille » de `docs/07-soutenance/demo/script-demo.md`).
 
 Phase 9 terminée le 11/11/2026 : audit, corrections (`sha-1be69a1`), 62 risques, plan de 58 actions.
@@ -81,22 +83,27 @@ Identifiant : `P<phase>-<numéro>` (ex. `P2-01`). Branche : `phase-<N>/<nom-tach
 | P13-02 | Workflow manuel : scan de sécurité dynamique (OWASP ZAP) | developpeur | `phase-13/wf-zap` | fusionnée |
 | P13-03 | Workflow planifié : Trivy quotidien sur les images publiées | developpeur | `phase-13/wf-trivy-nightly` | fusionnée |
 | P13-04 | Documentation de la CI : schéma, contrat, conformité et plan | developpeur | `phase-13/doc-ci` | fusionnée |
+| P14-00 | CVE du scan Trivy nocturne (OpenSSL, BusyBox) et cache de build | developpeur | `phase-14/cve-nocturne` | en cours |
+| P14-01 | Déploiement paramétré : domaine, contexte, classe de stockage | developpeur | `phase-14/deploiement-parametre` | à faire |
 
 Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-Aucune tâche d'agent en cours. Phase 13 terminée le 29/11/2026 : cinq workflows (CI backend et frontend à chaque push ; `e2e`, `security-scan` à la demande ; `trivy-nightly` programmé à 03:17 UTC et à la demande). À vérifier : le premier run planifié de `trivy-nightly` (nuit du 29 au 30/11) et, plus tard, la première issue `sécurité` réelle. La veille de la soutenance : liste « La veille » de `docs/07-soutenance/demo/script-demo.md`.
+P14-00 confiée au développeur, sur la branche `phase-14/cve-nocturne`. Le scan `trivy-nightly` échoue depuis le 01/12 et a ouvert les issues #62 à #68 (OpenSSL, BusyBox). Ensuite : audit, fusion, CI verte et nouveau tag publié. Puis P14-01, qui vérifiera la non-régression locale avec ce tag (les deux tâches utilisent Docker : elles s'enchaînent, pour ne pas saturer les 8 Go de la VM). Les issues #62 à #68 seront fermées après le premier run nocturne vert.
 
 ## Décisions en attente
 
 | Sujet | Qui décide | Remarque |
 | --- | --- | --- |
-| Acceptation du cluster local k3d pour le critère 5 | Lucas (question à l'intervenant) | Sinon migration vers Oracle OKE Always Free |
+| Acceptation du cluster local k3d pour le critère 5 | Lucas (question à l'intervenant) | Repli préparé en phase 14 : AKS éphémère sur Azure for Students (remplace Oracle OKE, ADR 0009 à venir) |
+| Création d'un budget avec une alerte à 20 € dans Azure, et installation de `azure-cli` avec `az login` | Lucas (son compte) | Avant P14-03 |
 | Réponse à « avez-vous réalisé ce POC seul, avec quels outils ? » | Lucas | Le chef ne la rédige pas : question d'honnêteté personnelle, à préparer avant les répétitions |
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+06/12/2026 17:36 — Phase 14 ouverte : briefs P14-00 (7 issues Trivy nocturnes, cause : cache de build) et P14-01 ; P14-00 lancée.
 
 29/11/2026 14:22 — P13-04 fusionnée (documentation de la CI à jour, PA-21 et PA-33 réalisées en partie). Phase 13 terminée.
 

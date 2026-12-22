@@ -105,6 +105,8 @@ Plus de tâche ouverte pour les agents : restent les actions de Lucas (fin de l'
 
 ## Dernière mise à jour
 
+22/12/2026 14:32 — Cluster local mis à jour en `sha-7805c54` (images corrigées) : `smoke.sh` 25/25, Playwright 9/9. Diaporama et `support.md` : nouvelle diapositive 9 « Passer au cloud change le cluster, pas l'application » (Azure en exemple), 15 diapositives, toujours 20 min (15 s retirées aux diapositives 2, 8, 10 et 15). Le catalogue local contient les données des tests Playwright : le cluster reste à reconstruire la veille.
+
 22/12/2026 14:23 — Répétition sur AKS lancée à 14:09 puis arrêtée par le chef : Lucas a décidé qu'une démo cloud n'est pas nécessaire, seule l'explication du déploiement sur le cloud l'est (Q20, Q52, protocole 6). Cluster supprimé à 14:23, vérifié : aucun groupe, cluster ou ressource du projet sur l'abonnement. Aucun nouveau résultat à citer : le cycle du 06/12/2026 reste le seul complet. Commandes `proof`, `load` et `allow` d'`azure.sh` non fusionnées et non éprouvées (branche locale `phase-14/demo-cloud`).
 
 22/12/2026 14:04 — `trivy-nightly` 51064291507 vert sur les images reconstruites (`sha-a6b0907`) ; issues #69 à #74 fermées.

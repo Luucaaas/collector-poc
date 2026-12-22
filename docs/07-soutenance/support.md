@@ -13,62 +13,63 @@ Sources de cadrage : [guide du jury](guide-jury.md) (preuves et chiffres par cri
 
 ## Plan minuté
 
-**20 minutes au total : 14 diapositives (14 min) et une démonstration de 6 minutes.** La démonstration est placée après le pipeline : elle montre le pipeline réel, le parcours métier et la montée en charge, puis les diapositives suivantes lisent ce qu'elle vient de prouver. Le script de démonstration mesure 5 min 10 s et garde 50 s de marge : les 6 minutes les contiennent.
+**20 minutes au total : 15 diapositives (14 min) et une démonstration de 6 minutes.** La démonstration est placée après le pipeline : elle montre le pipeline réel, le parcours métier et la montée en charge, puis les diapositives suivantes lisent ce qu'elle vient de prouver. Le script de démonstration mesure 5 min 10 s et garde 50 s de marge : les 6 minutes les contiennent.
 
 | N° | Titre de la diapositive | Durée | Cumul (fin) |
 | --- | --- | --- | --- |
 | 1 | Collector a besoin d'un contrôle automatique des annonces | 1:00 | 1:00 |
-| 2 | Une architecture cible complète, un POC réduit à l'essentiel | 1:00 | 2:00 |
-| 3 | Les deux services ne s'appellent jamais directement : ils échangent par événements | 1:00 | 3:00 |
-| 4 | La sécurité et l'orchestration sont dans le POC dès le départ | 1:00 | 4:00 |
-| 5 | Six protocoles, chacun finit par une décision | 1:00 | 5:00 |
-| 6 | Publier, contrôler, notifier : la fonctionnalité répond au besoin | 0:45 | 5:45 |
-| 7 | Le pipeline réel est conforme au schéma et bloque sur les défauts | 1:15 | 7:00 |
-| D | **Démonstration en direct** (pipeline, parcours métier, pic de charge) | 6:00 | 13:00 |
-| 8 | Montée en charge et disponibilité sont démontrées, sur un cluster local | 1:00 | 14:00 |
-| 9 | Cinq indicateurs mesurés, aucun hors seuil, la dette est chiffrée | 1:15 | 15:15 |
-| 10 | Dix types de tests formalisés, neuf appliqués avec résultats, tous verts | 1:00 | 16:15 |
-| 11 | La sécurité est intégrée à chaque étape : dix-sept bonnes pratiques prouvées, des limites assumées | 0:45 | 17:00 |
-| 12 | Le plan de remédiation priorise 58 actions sur tout le système d'information | 1:00 | 18:00 |
-| 13 | Une formation de 28 heures et trois recrutements envisagés couvrent les écarts critiques | 1:00 | 19:00 |
-| 14 | Des limites connues, une suite claire, dix critères couverts | 1:00 | 20:00 |
+| 2 | Une architecture cible complète, un POC réduit à l'essentiel | 0:45 | 1:45 |
+| 3 | Les deux services ne s'appellent jamais directement : ils échangent par événements | 1:00 | 2:45 |
+| 4 | La sécurité et l'orchestration sont dans le POC dès le départ | 1:00 | 3:45 |
+| 5 | Six protocoles, chacun finit par une décision | 1:00 | 4:45 |
+| 6 | Publier, contrôler, notifier : la fonctionnalité répond au besoin | 0:45 | 5:30 |
+| 7 | Le pipeline réel est conforme au schéma et bloque sur les défauts | 1:15 | 6:45 |
+| D | **Démonstration en direct** (pipeline, parcours métier, pic de charge) | 6:00 | 12:45 |
+| 8 | Montée en charge et disponibilité sont démontrées, sur un cluster local | 0:45 | 13:30 |
+| 9 | Passer au cloud change le cluster, pas l'application | 1:00 | 14:30 |
+| 10 | Cinq indicateurs mesurés, aucun hors seuil, la dette est chiffrée | 1:00 | 15:30 |
+| 11 | Dix types de tests formalisés, neuf appliqués avec résultats, tous verts | 1:00 | 16:30 |
+| 12 | La sécurité est intégrée à chaque étape : dix-sept bonnes pratiques prouvées, des limites assumées | 0:45 | 17:15 |
+| 13 | Le plan de remédiation priorise 58 actions sur tout le système d'information | 1:00 | 18:15 |
+| 14 | Une formation de 28 heures et trois recrutements envisagés couvrent les écarts critiques | 1:00 | 19:15 |
+| 15 | Des limites connues, une suite claire, dix critères couverts | 0:45 | 20:00 |
 
-Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:00 × 3 + 1:00 = 20:00 (le script contrôle la somme de la colonne « Durée »).
+Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstration à 6:00 = 20:00 (le script contrôle la somme de la colonne « Durée »).
 
-**Si le temps manque pendant l'exposé** (dans l'ordre) : abréger la diapositive 11 (deux phrases), puis la 2 (une phrase), puis la 14 (limites en une phrase). Ne jamais rogner la démonstration ni les diapositives 7, 8 et 12.
+**Si le temps manque pendant l'exposé** (dans l'ordre) : abréger la diapositive 12 (deux phrases), puis la 2 (une phrase), puis la 15 (limites en une phrase). Ne jamais rogner la démonstration ni les diapositives 7, 8, 9 et 13.
 
-**Les notes orales font de 100 à 160 mots, soit 45 à 80 s de parole** au rythme d'environ 130 mots par minute (le script de vérification contrôle cette fourchette). Le brief demandait 60 à 90 s, mais 14 diapositives en 14 minutes donnent 60 s en moyenne. Les chiffres sont arrondis à l'oral et exacts dans les tableaux « Chiffres et sources », que le script recoupe avec leurs sources, diapositive par diapositive. **Les chiffres écrits dans les notes orales ne sont pas contrôlés automatiquement** : ils reprennent ceux du tableau de la même diapositive, à relire à la main si une note change.
+**Les notes orales font de 100 à 160 mots, soit 45 à 80 s de parole** au rythme d'environ 130 mots par minute (le script de vérification contrôle cette fourchette). Le brief demandait 60 à 90 s, mais 15 diapositives en 14 minutes donnent 56 s en moyenne. Les chiffres sont arrondis à l'oral et exacts dans les tableaux « Chiffres et sources », que le script recoupe avec leurs sources, diapositive par diapositive. **Les chiffres écrits dans les notes orales ne sont pas contrôlés automatiquement** : ils reprennent ceux du tableau de la même diapositive, à relire à la main si une note change.
 
 ### Ordre de l'exposé et les 3 phases des consignes
 
 | Phase des consignes | Diapositives |
 | --- | --- |
-| 1. Structuration du processus (indicateurs, DevSecOps, CI/CD, tests, compétences) | 7, 9, 10, 11, 13 |
-| 2. Développement et déploiement (exigences, architecture, expérimentations, POC, observabilité, montée en charge) | 1 à 6, démonstration, 8 |
-| 3. Plan de remédiation (analyse de sécurité et recommandations) | 11, 12, 14 |
+| 1. Structuration du processus (indicateurs, DevSecOps, CI/CD, tests, compétences) | 7, 10, 11, 12, 14 |
+| 2. Développement et déploiement (exigences, architecture, expérimentations, POC, observabilité, montée en charge) | 1 à 6, démonstration, 8, 9 |
+| 3. Plan de remédiation (analyse de sécurité et recommandations) | 12, 13, 15 |
 
 ## Correspondance diapositive et critère
 
 | Critère de la grille | Diapositives qui le servent | Preuve la plus forte à l'écran |
 | --- | --- | --- |
-| 1. Protocole d'expérimentation | 5 (méthode et décisions), 8, annexe A3 | Tableau des 6 protocoles avec décision et mesure |
+| 1. Protocole d'expérimentation | 5 (méthode et décisions), 8, 9, annexe A3 | Tableau des 6 protocoles avec décision et mesure |
 | 2. Qualité du POC (découpage, communication, sécurité, hébergement) | 2, 3, 4 | Schéma des deux services reliés par RabbitMQ, 17 critères d'acceptation sur 17 |
 | 3. Fonctionnalité métier | 1, 6, démonstration (étape 2) | Captures « publié » et « rejeté », notification de chloe |
 | 4. CI/CD | 7, démonstration (étape 1), annexe A1 | `pipeline-cicd.svg` et run de 11 jobs verts |
-| 5. Environnement d'exécution | 4, 8, démonstration (étape 3), annexe A3 | Capture Grafana du pic : réplicas de 2 à 5, 0 erreur |
-| 6. Indicateurs qualité | 9 | Tableau des 5 indicateurs avec dette et axes |
-| 7. Tests | 10 | Pyramide des tests et résultats par type |
-| 8. Sécurité | 11, 12, annexes A2 et A4 | Cycle DevSecOps, synthèse du plan de 58 actions |
-| 9. Compétences | 13 | Écarts, formation de 28 heures, trois profils |
-| 10. Présentation | 14 et l'ensemble (un message par diapositive, démonstration préparée) | Démonstration minutée, schémas lisibles |
+| 5. Environnement d'exécution | 4, 8, 9, démonstration (étape 3), annexe A3 | Capture Grafana du pic : réplicas de 2 à 5, 0 erreur ; tableau du passage au cloud |
+| 6. Indicateurs qualité | 10 | Tableau des 5 indicateurs avec dette et axes |
+| 7. Tests | 11 | Pyramide des tests et résultats par type |
+| 8. Sécurité | 12, 13, annexes A2 et A4 | Cycle DevSecOps, synthèse du plan de 58 actions |
+| 9. Compétences | 14 | Écarts, formation de 28 heures, trois profils |
+| 10. Présentation | 15 et l'ensemble (un message par diapositive, démonstration préparée) | Démonstration minutée, schémas lisibles |
 
 ## Visuels : existants et à dessiner
 
 | Visuel | État | Diapositive | Remarque de lisibilité |
 | --- | --- | --- | --- |
 | [`pipeline-cicd.svg`](../01-qualite/img/pipeline-cicd.svg) | Existant, utilisé tel quel | 7 | Rapport 1,7 : 1 (1 735 × 1 018), texte lisible en plein écran ; schéma enrichi le 29/11/2026 des trois workflows à la demande ; vérifier en projection |
-| [`cycle-devsecops.svg`](../01-qualite/img/cycle-devsecops.svg) | Existant, utilisé tel quel | 11 | Rapport 2,6 : 1, lisible |
-| [`pyramide-tests.svg`](../01-qualite/img/pyramide-tests.svg) | Existant, utilisé tel quel | 10 | Rapport 1,75 : 1, lisible |
+| [`cycle-devsecops.svg`](../01-qualite/img/cycle-devsecops.svg) | Existant, utilisé tel quel | 12 | Rapport 2,6 : 1, lisible |
+| [`pyramide-tests.svg`](../01-qualite/img/pyramide-tests.svg) | Existant, utilisé tel quel | 11 | Rapport 1,75 : 1, lisible |
 | [`grafana-pic-catalog-service.png`](../04-experimentations/05-charge-disponibilite/resultats/20261111-1930/grafana-pic-catalog-service.png) | Capture de la seconde exécution du protocole 5 (11/11), axe du panneau « Taux d'erreur » corrigé (0 à 2 %) | 8 | Lisible ; remplace celle du 06/11, dont l'axe allait jusqu'à « 10000 % » |
 | [Captures 01, 03, 04 et 06](../../frontend/e2e/resultats/captures/) | Régénérées le 21/11/2026 sur un cluster neuf en `sha-1123688`, avec les données de démonstration (`donnees-demo.sh`) | 1, 6 | Lisibles ; à placer côte à côte |
 | [`pipeline-backend.svg`](../01-qualite/img/pipeline-backend.svg), [`matrice-risques.svg`](../06-securite/img/matrice-risques.svg), [`sequence-authentification.svg`](../02-architecture/img/sequence-authentification.svg) | Existants, en annexe seulement | A1, A2, A6 | Denses : réservés aux questions |
@@ -79,9 +80,10 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 | Tableau « verrous de sécurité et orchestration » | **À dessiner** | 4 | 4 lignes |
 | Tableau des 6 protocoles | **À dessiner** | 5 | 4 lignes |
 | Trois chiffres de la disponibilité | **À dessiner** (à côté de la capture Grafana) | 8 | 3 grands nombres |
-| Tableau des 5 indicateurs | **À dessiner** | 9 | 4 lignes, 4 colonnes |
-| Schéma du plan en 3 horizons | **À dessiner** | 12 | 3 colonnes de hauteurs proportionnelles |
-| Tableau des écarts de compétences | **À dessiner** | 13 | 4 lignes |
+| Tableau du passage au cloud | **À dessiner** | 9 | 4 lignes, 4 colonnes |
+| Tableau des 5 indicateurs | **À dessiner** | 10 | 4 lignes, 4 colonnes |
+| Schéma du plan en 3 horizons | **À dessiner** | 13 | 3 colonnes de hauteurs proportionnelles |
+| Tableau des écarts de compétences | **À dessiner** | 14 | 4 lignes |
 | Carte de démonstration | **À dessiner** | D | 3 lignes (étapes de la démonstration), fond neutre |
 
 ## Les diapositives
@@ -116,7 +118,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 ### Diapositive 2 — Une architecture cible complète, un POC réduit à l'essentiel
 
-**Minutes** : 1:00, cumul 2:00.
+**Minutes** : 0:45, cumul 1:45.
 
 **Message clé** : le POC n'implémente que la tranche qui démontre chaque point évalué, et chaque élément retiré est un risque connu, suivi dans le plan de remédiation.
 
@@ -139,13 +141,13 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 **Critères** : 2 (cohérence cible et POC).
 
-**Notes orales** : « J'ai dessiné deux architectures. La cible est complète : un service anti-fraude, une file de reprise pour ne perdre aucun événement, des bases séparées, un déploiement continu avec Argo CD. Le POC, lui, retient la solution la plus simple qui démontre chaque point évalué. Ce n'est pas un oubli : chaque élément retiré est écrit comme une limite, de L1 à L25, avec son risque et sa recommandation. Par exemple, la publication des événements se fait juste après l'enregistrement en base, sans outbox : si le broker est arrêté à cet instant, l'événement est perdu. Je le sais, je l'ai écrit, et c'est dans le plan de remédiation. Le service anti-fraude demandé par le contexte n'est pas développé, mais il se branchera sur le flux d'événements sans modifier le catalogue. »
+**Notes orales** : « J'ai dessiné deux architectures. La cible est complète : un service anti-fraude, une file de reprise pour ne perdre aucun événement, des bases séparées, un déploiement continu avec Argo CD. Le POC retient la solution la plus simple qui démontre chaque point évalué. Ce n'est pas un oubli : chaque élément retiré est écrit comme une limite, de L1 à L25, avec son risque et sa recommandation. Par exemple, un événement est publié juste après l'enregistrement en base, sans outbox : si le broker est arrêté à cet instant, il est perdu. Le service anti-fraude, lui, se branchera sur le flux d'événements sans modifier le catalogue. »
 
 **Transition** : « Voyons ce découpage en deux services. »
 
 ### Diapositive 3 — Les deux services ne s'appellent jamais directement : ils échangent par événements
 
-**Minutes** : 1:00, cumul 3:00.
+**Minutes** : 1:00, cumul 2:45.
 
 **Message clé** : le catalogue et les notifications sont deux services indépendants reliés par RabbitMQ, ce qui permet d'ajouter un service sans toucher aux autres.
 
@@ -168,7 +170,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 ### Diapositive 4 — La sécurité et l'orchestration sont dans le POC dès le départ
 
-**Minutes** : 1:00, cumul 4:00.
+**Minutes** : 1:00, cumul 3:45.
 
 **Message clé** : le POC valide la sécurité (HTTPS en entrée, identité, autorisation) et l'orchestration (Kubernetes, Helm, autoscaling) sur un vrai cluster à trois nœuds, et dit ce qui n'est pas chiffré.
 
@@ -200,7 +202,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 ### Diapositive 5 — Six protocoles, chacun finit par une décision
 
-**Minutes** : 1:00, cumul 5:00.
+**Minutes** : 1:00, cumul 4:45.
 
 **Message clé** : chaque technologie critique a été testée sur un cluster jetable, avec un protocole rejouable par script : interactions, mesures, difficultés, limites et décision.
 
@@ -236,7 +238,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 ### Diapositive 6 — Publier, contrôler, notifier : la fonctionnalité répond au besoin
 
-**Minutes** : 0:45, cumul 5:45.
+**Minutes** : 0:45, cumul 5:30.
 
 **Message clé** : cinq user stories couvrent la chaîne ; un article conforme est publié, un article avec un téléphone est rejeté avec son motif, l'acheteur intéressé est notifié, et les 17 critères d'acceptation passent.
 
@@ -264,7 +266,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 ### Diapositive 7 — Le pipeline réel est conforme au schéma et bloque sur les défauts
 
-**Minutes** : 1:15, cumul 7:00.
+**Minutes** : 1:15, cumul 6:45.
 
 **Message clé** : le pipeline GitHub Actions suit le schéma, la preuve est écrite ligne par ligne, il bloque la livraison sur un défaut de qualité ou de sécurité et chaque image est traçable jusqu'au commit.
 
@@ -290,7 +292,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 ### Démonstration en direct (6 minutes)
 
-**Minutes** : 6:00, de 7:00 à 13:00.
+**Minutes** : 6:00, de 6:45 à 12:45.
 
 **Message clé** : tout ce qui vient d'être décrit fonctionne en direct sur le cluster, de la livraison à la montée en charge.
 
@@ -318,16 +320,15 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 ### Diapositive 8 — Montée en charge et disponibilité sont démontrées, sur un cluster local
 
-**Minutes** : 1:00, cumul 14:00.
+**Minutes** : 0:45, cumul 13:30.
 
-**Message clé** : sous un pic de 200 utilisateurs (protocole 5, deux exécutions) l'HPA passe de 2 à 5 pods en une minute sans erreur, et un pod supprimé en pleine charge est remplacé en 5 à 6 secondes sans requête perdue ; ces mesures viennent d'un cluster Kubernetes local ; le même chart a été déployé une fois sur Azure AKS.
+**Message clé** : sous un pic de 200 utilisateurs (protocole 5, deux exécutions) l'HPA passe de 2 à 5 pods en une minute sans erreur, et un pod supprimé en pleine charge est remplacé en 5 à 6 secondes sans requête perdue ; ces mesures viennent d'un cluster Kubernetes local.
 
 **Contenu** (3 grands nombres à côté de la capture) :
 
 - 2 à 5 réplicas prêts en 60 s et 59 s.
 - Pod supprimé remplacé en 4,9 s et 6,0 s, 0 requête perdue (533 et 642 requêtes).
 - 0 réponse 5xx sur 20 235 et 19 831 requêtes.
-- Environnement managé : AKS éphémère, un cycle le 06/12, 0,08 € ; charge non rejouée.
 
 **Visuel** : [`grafana-pic-catalog-service.png`](../04-experimentations/05-charge-disponibilite/resultats/20261111-1930/grafana-pic-catalog-service.png) de la seconde exécution (débit, latence p95, taux d'erreur, réplicas, CPU), les trois chiffres à droite en grand.
 
@@ -342,17 +343,47 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 | Auto-réparation sans charge : 7,1 s | [protocole 4](../04-experimentations/04-deploiement/protocole.md) |
 | En direct : 300 utilisateurs simulés | [script de la démonstration](demo/script-demo.md) |
 | ADR acceptée sous réserve de la validation de l'intervenant | [ADR 0006](../02-architecture/adr/0006-kubernetes-local-k3d-argocd.md) |
+
+**Critères** : 5 (disponibilité et montée en charge démontrées, honnêteté sur le cluster local), 1 (protocole 5).
+
+**Notes orales** : « Ce que vous avez vu en direct est mesuré dans le protocole cinq, à deux cents utilisateurs ; en direct, j'en lance trois cents pour atteindre le plafond à froid. Le catalogue passe de deux à cinq pods en une minute, lors des deux exécutions. Un pod supprimé en pleine charge est remplacé en cinq à six secondes, sans requête perdue. Sur chaque pic, environ vingt mille requêtes et aucune erreur serveur. Ces mesures viennent de mon cluster Kubernetes local, pas d'un service géré. Je ne démontre pas de panne de nœud : sans règle de placement, le résultat serait aléatoire. C'est une limite écrite. »
+
+**Transition** : « Voyons ce qu'il faut mettre en place pour passer de ce cluster local au cloud. »
+
+### Diapositive 9 — Passer au cloud change le cluster, pas l'application
+
+**Minutes** : 1:00, cumul 14:30.
+
+**Message clé** : le code, les images et le chart ne changent pas ; il faut fournir un cluster managé, une entrée HTTPS, des disques, des secrets et trois paramètres. Le fournisseur importe peu, Azure sert d'exemple.
+
+**Contenu** (bandeau « Ne change pas », puis tableau de 4 lignes) :
+
+| À mettre en place | Pour déployer l'architecture actuelle | En plus, pour la production | Exemple : Azure |
+| --- | --- | --- | --- |
+| Cluster | Kubernetes managé, 2 nœuds | Plusieurs zones, ajout automatique de nœuds | AKS |
+| Entrée HTTPS | Load balancer, Traefik, nom de domaine, certificat | Certificat public renouvelé seul (cert-manager) | Load Balancer, Azure DNS |
+| Données et messages | Disques managés pour PostgreSQL et RabbitMQ | PostgreSQL managé et sauvegardé, RabbitMQ à 3 nœuds | Managed Disks, Azure Database for PostgreSQL |
+| Secrets et déploiement | deploy.sh : crée les Secrets ; cluster, domaine et stockage en paramètres | Coffre de secrets, GitOps avec Argo CD | Key Vault, Argo CD sur AKS |
+
+**Visuel** : tableau à dessiner (4 lignes, 4 colonnes), avec le bandeau au-dessus.
+
+**Chiffres et sources** :
+
+| Chiffre | Source |
+| --- | --- |
 | AKS : `smoke.sh` 25 sur 25, Playwright 9 sur 9, 0,0816 € ; HPA non rejoué | [protocole 6](../04-experimentations/06-aks/protocole.md), [ADR 0009](../02-architecture/adr/0009-aks-ephemere.md) |
+| Paramètres `KUBE_CONTEXT`, `DOMAIN` et `STORAGE_CLASS` | [README de `deploy`](../../deploy/README.md) |
+| Colonne « production » : architecture cible, pas réalisée | [architecture cible, section 6](../02-architecture/architecture-cible.md#6-hébergement-cible) |
 
-**Critères** : 5 (disponibilité et montée en charge démontrées, honnêteté sur le cluster local), 1 (protocoles 5 et 6).
+**Critères** : 5 (environnement managé), 2 (hébergement et portabilité), 1 (protocole 6).
 
-**Notes orales** : « Ce que vous avez vu en direct est mesuré dans le protocole cinq, à deux cents utilisateurs ; en direct, j'en lance trois cents pour atteindre le plafond à froid. Le catalogue passe de deux à cinq pods en une minute. Un pod supprimé en pleine charge est remplacé en cinq à six secondes, sans requête perdue, et aucune erreur serveur. Ce cluster est local, pas géré. J'ai donc déployé une fois le même chart et les mêmes images sur Azure AKS : tests réussis, puis suppression, pour huit centimes. Je n'y ai pas rejoué la montée en charge, les bases restent dans le cluster et le certificat n'est reconnu que par mon poste. Je ne démontre pas de panne de nœud : c'est une limite écrite. »
+**Notes orales** : « Mon application ne dépend pas de mon Mac, elle dépend de Kubernetes. Le code, les images et le chart Helm ne changent donc pas. Pour déployer l'architecture actuelle, il faut cinq choses : un Kubernetes managé, un load balancer avec un nom de domaine et un certificat, des disques managés, les secrets, et trois paramètres du script. Je prends Azure en exemple, mais AWS, Google ou OVHcloud ont les mêmes briques. Je l'ai vérifié une fois sur Azure : contrôles et parcours réussis, pour huit centimes, sans test de charge. Pour une vraie production, j'ajouterais la colonne de droite : plusieurs zones, une base managée et sauvegardée, un coffre de secrets et Argo CD. L'hébergeur visé est européen, pour le RGPD. »
 
 **Transition** : « Ces mesures s'inscrivent dans cinq indicateurs de qualité suivis à chaque version. »
 
-### Diapositive 9 — Cinq indicateurs mesurés, aucun hors seuil, la dette est chiffrée
+### Diapositive 10 — Cinq indicateurs mesurés, aucun hors seuil, la dette est chiffrée
 
-**Minutes** : 1:15, cumul 15:15.
+**Minutes** : 1:00, cumul 15:30.
 
 **Message clé** : cinq indicateurs rattachés à l'ISO 25010 sont mesurés sur le même code des services, tous dans le seuil, et la dette qu'ils révèlent est chiffrée avec une action pour chaque point.
 
@@ -381,13 +412,13 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 **Critères** : 6 (indicateurs mesurés et axes d'amélioration), 7 (tests qui alimentent I1 et I5).
 
-**Notes orales** : « Le contexte demande de maîtriser la qualité dans le temps. J'ai retenu cinq indicateurs rattachés à la norme ISO 25010, chacun avec un seuil et un outil. Ils sont mesurés sur le même code des services : images du commit 22364bc, charge mesurée sur 9d2c96e, code identique. La couverture des tests dépasse quatre-vingt-dix-sept pour cent, pour un seuil à quatre-vingts. SonarCloud mesure zéro minute de dette. Sous cinquante utilisateurs, le p95, le temps de réponse de quatre-vingt-quinze pour cent des requêtes, est de vingt et une millisecondes en lecture, pour un seuil de trois cents. Mais mesurer, c'est aussi trouver de la dette que les seuils ne voient pas : cinq cent trente et une lignes recopiées entre les deux services, un plafond de frais de port absent des règles métier, à arbitrer, quinze erreurs de typage dans les tests, un bundle front de six cents kilooctets. Chacune a son action dans le relevé. »
+**Notes orales** : « Le contexte demande de maîtriser la qualité dans le temps. J'ai retenu cinq indicateurs rattachés à la norme ISO 25010, chacun avec un seuil et un outil, mesurés sur le même code des services. La couverture des tests dépasse quatre-vingt-dix-sept pour cent, pour un seuil à quatre-vingts. SonarCloud mesure zéro minute de dette. Sous cinquante utilisateurs, quatre-vingt-quinze pour cent des lectures répondent en moins de vingt-deux millisecondes, pour un seuil de trois cents. Mais mesurer, c'est aussi trouver de la dette que les seuils ne voient pas : cinq cent trente et une lignes recopiées entre les deux services, un plafond de frais de port absent des règles métier, quinze erreurs de typage dans les tests. Chacune a son action dans le relevé. »
 
 **Transition** : « Ces indicateurs reposent sur un processus de test formalisé. »
 
-### Diapositive 10 — Dix types de tests formalisés, neuf appliqués avec résultats, tous verts
+### Diapositive 11 — Dix types de tests formalisés, neuf appliqués avec résultats, tous verts
 
-**Minutes** : 1:00, cumul 16:15.
+**Minutes** : 1:00, cumul 16:30.
 
 **Message clé** : le processus de test est formalisé (dix types, avec outil, moment, responsable et sortie attendue) et neuf types sont appliqués au POC avec leurs résultats, tous verts ; le dixième, la non-régression, est le rejeu de toute la suite.
 
@@ -417,9 +448,9 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 **Transition** : « Parlons maintenant de sécurité, à chaque étape du cycle de développement. »
 
-### Diapositive 11 — La sécurité est intégrée à chaque étape : dix-sept bonnes pratiques prouvées, des limites assumées
+### Diapositive 12 — La sécurité est intégrée à chaque étape : dix-sept bonnes pratiques prouvées, des limites assumées
 
-**Minutes** : 0:45, cumul 17:00.
+**Minutes** : 0:45, cumul 17:15.
 
 **Message clé** : la démarche DevSecOps place un contrôle de sécurité à chaque étape, le POC applique dix-sept bonnes pratiques avec une preuve rejouable, et les écarts restants sont nommés.
 
@@ -448,9 +479,9 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 **Transition** : « L'audit alimente un plan de remédiation sur tout le système d'information. »
 
-### Diapositive 12 — Le plan de remédiation priorise 58 actions sur tout le système d'information
+### Diapositive 13 — Le plan de remédiation priorise 58 actions sur tout le système d'information
 
-**Minutes** : 1:00, cumul 18:00.
+**Minutes** : 1:00, cumul 18:15.
 
 **Message clé** : 62 risques ont été notés sur le POC, la plateforme cible et le système existant, et 58 actions datées les réduisent en commençant par les 7 critiques.
 
@@ -481,9 +512,9 @@ Deux résultats attendus à 12 mois, en grands nombres : criticité cumulée de 
 
 **Transition** : « Pour réaliser ce plan, il faut une équipe avec les bonnes compétences. »
 
-### Diapositive 13 — Une formation de 28 heures et trois recrutements envisagés couvrent les écarts critiques
+### Diapositive 14 — Une formation de 28 heures et trois recrutements envisagés couvrent les écarts critiques
 
-**Minutes** : 1:00, cumul 19:00.
+**Minutes** : 1:00, cumul 19:15.
 
 **Message clé** : les compétences sont cartographiées, les écarts critiques sont identifiés, chacun reçoit une réponse adaptée (formation, recrutement envisagé ou appui externe) et une formation est détaillée.
 
@@ -512,16 +543,16 @@ Deux résultats attendus à 12 mois, en grands nombres : criticité cumulée de 
 
 **Transition** : « Il reste à dire honnêtement ce que le POC ne fait pas encore. »
 
-### Diapositive 14 — Des limites connues, une suite claire, dix critères couverts
+### Diapositive 15 — Des limites connues, une suite claire, dix critères couverts
 
-**Minutes** : 1:00, cumul 20:00.
+**Minutes** : 0:45, cumul 20:00.
 
 **Message clé** : le POC prouve la faisabilité de la chaîne complète, ses limites sont connues et suivies, et la suite est prête à être décidée.
 
 **Contenu** (4 puces) :
 
 - Limites : cluster local, une seule instance PostgreSQL, publication sans outbox, déploiement lancé à la main (L1 à L25).
-- Suite : charge à rejouer sur AKS si un environnement managé est exigé ; service anti-fraude sur `article.events`.
+- Suite : Kubernetes managé (même chart, déjà déployé une fois sur Azure AKS), puis outbox et service anti-fraude sur `article.events`.
 - Plan : 58 actions, d'abord les 7 risques critiques.
 - Tout se rejoue par script : README suivi sur un cluster neuf.
 
@@ -538,7 +569,7 @@ Deux résultats attendus à 12 mois, en grands nombres : criticité cumulée de 
 
 **Critères** : 10 (discours structuré, conclusion), et rappel de 1 à 9.
 
-**Notes orales** : « Pour conclure. Le POC prouve que la chaîne complète fonctionne : un besoin métier, deux services qui communiquent par événements, un pipeline qui bloque sur les défauts, un cluster qui monte en charge et se répare, des indicateurs mesurés et un plan de sécurité. Ses limites sont connues : un cluster local, une seule instance de base de données, des événements publiés sans outbox, un déploiement lancé à la main. Elles sont numérotées de L1 à L25 et alimentent le plan de remédiation. La suite : le même chart s'est déployé une fois sur Azure AKS, où il reste à rejouer la charge ; puis l'outbox et le service anti-fraude. Tout ce que je vous ai montré se rejoue par script, depuis un cluster vide : le README, suivi tel quel, a donné un déploiement en moins de trois minutes. Merci, je suis prêt pour vos questions. »
+**Notes orales** : « Pour conclure. Le POC prouve que la chaîne complète fonctionne : un besoin métier, deux services qui communiquent par événements, un pipeline qui bloque sur les défauts, un cluster qui monte en charge et se répare, des indicateurs mesurés et un plan de sécurité. Ses limites sont connues, de L1 à L25 : un cluster local, une seule instance de base de données, pas d'outbox, un déploiement lancé à la main. La suite, c'est le Kubernetes managé, l'outbox et le service anti-fraude. Tout ce que je vous ai montré se rejoue par script, depuis un cluster vide, en moins de trois minutes. Merci, je suis prêt pour vos questions. »
 
 **Transition** : fin de l'exposé ; les 15 minutes d'échange suivent (questions et glossaire : tâche P10-04).
 

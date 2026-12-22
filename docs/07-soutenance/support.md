@@ -21,7 +21,7 @@ Sources de cadrage : [guide du jury](guide-jury.md) (preuves et chiffres par cri
 | 2 | Une architecture cible complète, un POC réduit à l'essentiel | 1:00 | 2:00 |
 | 3 | Les deux services ne s'appellent jamais directement : ils échangent par événements | 1:00 | 3:00 |
 | 4 | La sécurité et l'orchestration sont dans le POC dès le départ | 1:00 | 4:00 |
-| 5 | Cinq expérimentations, chacune finit par une décision | 1:00 | 5:00 |
+| 5 | Six protocoles, chacun finit par une décision | 1:00 | 5:00 |
 | 6 | Publier, contrôler, notifier : la fonctionnalité répond au besoin | 0:45 | 5:45 |
 | 7 | Le pipeline réel est conforme au schéma et bloque sur les défauts | 1:15 | 7:00 |
 | D | **Démonstration en direct** (pipeline, parcours métier, pic de charge) | 6:00 | 13:00 |
@@ -51,7 +51,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 | Critère de la grille | Diapositives qui le servent | Preuve la plus forte à l'écran |
 | --- | --- | --- |
-| 1. Protocole d'expérimentation | 5 (méthode et décisions), 8, annexe A3 | Tableau des 5 protocoles avec décision et mesure |
+| 1. Protocole d'expérimentation | 5 (méthode et décisions), 8, annexe A3 | Tableau des 6 protocoles avec décision et mesure |
 | 2. Qualité du POC (découpage, communication, sécurité, hébergement) | 2, 3, 4 | Schéma des deux services reliés par RabbitMQ, 17 critères d'acceptation sur 17 |
 | 3. Fonctionnalité métier | 1, 6, démonstration (étape 2) | Captures « publié » et « rejeté », notification de chloe |
 | 4. CI/CD | 7, démonstration (étape 1), annexe A1 | `pipeline-cicd.svg` et run de 11 jobs verts |
@@ -77,7 +77,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 | Tableau « cible et POC » | **À dessiner** | 2 | 4 lignes, 3 colonnes |
 | Schéma simplifié des deux services | **À dessiner par le chef dans le diaporama** | 3 | 6 boîtes, 5 flèches |
 | Tableau « verrous de sécurité et orchestration » | **À dessiner** | 4 | 4 lignes |
-| Tableau des 5 protocoles | **À dessiner** | 5 | 4 lignes |
+| Tableau des 6 protocoles | **À dessiner** | 5 | 4 lignes |
 | Trois chiffres de la disponibilité | **À dessiner** (à côté de la capture Grafana) | 8 | 3 grands nombres |
 | Tableau des 5 indicateurs | **À dessiner** | 9 | 4 lignes, 4 colonnes |
 | Schéma du plan en 3 horizons | **À dessiner** | 12 | 3 colonnes de hauteurs proportionnelles |
@@ -198,7 +198,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 **Transition** : « Avant de développer, j'ai testé chaque technologie critique. »
 
-### Diapositive 5 — Cinq expérimentations, chacune finit par une décision
+### Diapositive 5 — Six protocoles, chacun finit par une décision
 
 **Minutes** : 1:00, cumul 5:00.
 
@@ -211,7 +211,7 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 | 1. RabbitMQ | Producteur, exchange, file, consommateur | 0 message perdu sur 2 × 1 000 ; 10 s au lieu de 54 s avec l'opérateur : adopté, opérateur abandonné | Redémarrage en boucle dû à `fsGroup` (cookie Erlang) |
 | 2. Keycloak, Traefik, TLS | Navigateur, Traefik, Keycloak, API, clés JWKS | 15 cas d'autorisation conformes : adopté | Sondes en HTTPS sur un port en HTTP |
 | 3. Observabilité | API, Prometheus, Grafana | Environ 600 Mi : adopté, version allégée | Opérateur bloqué faute de Secret de certificat |
-| 4 et 5. Déploiement, charge | GHCR, Helm, cluster ; Locust, HPA | 199 s depuis rien ; 2 à 5 réplicas prêts en 60 s : adoptés | Grafana tué par manque de mémoire |
+| 4 à 6. Déploiement, charge, AKS | GHCR, Helm ; Locust, HPA ; Azure | 199 s depuis rien ; 2 à 5 réplicas prêts en 60 s ; AKS pour 0,08 € : adoptés | Grafana tué par manque de mémoire ; MFA exigée par Azure |
 
 - Kafka, écarté sans essai : surdimensionné pour la V1, empreinte mémoire JVM (ADR 0003).
 
@@ -224,12 +224,13 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 | 0 message perdu sur 2 × 1 000 ; 10 s au lieu de 54 s | [index des expérimentations](../04-experimentations/README.md) |
 | 15 cas d'autorisation conformes ; environ 600 Mi | [index des expérimentations](../04-experimentations/README.md) |
 | 199 s depuis rien ; 2 à 5 réplicas prêts en 60 s | [index des expérimentations](../04-experimentations/README.md) |
+| AKS : un cycle complet, 0,0816 € ; MFA (`AADSTS50076`) | [protocole 6](../04-experimentations/06-aks/protocole.md) |
 | Difficultés : `fsGroup` du broker, sondes de Keycloak, Secret de l'opérateur, mémoire de Grafana | [protocole 1](../04-experimentations/01-rabbitmq/protocole.md), [2](../04-experimentations/02-keycloak-tls/protocole.md), [3](../04-experimentations/03-observabilite/protocole.md) et [5](../04-experimentations/05-charge-disponibilite/protocole.md), section 6 |
 | Kafka : surdimensionné pour la V1, empreinte mémoire JVM | [ADR 0003](../02-architecture/adr/0003-rabbitmq-plutot-que-kafka.md) |
 
 **Critères** : 1 (protocole, interactions, difficultés, décisions), 5 (mesures sur l'environnement).
 
-**Notes orales** : « Un protocole d'expérimentation n'est pas un guide d'installation. Chacun des miens suit huit rubriques : la question posée, les technologies et leurs interactions, l'environnement avec les versions exactes, les étapes rejouables par un script, les résultats mesurés, les difficultés, les limites et la décision. Premier exemple, RabbitMQ : producteur, exchange, file, consommateur. J'ai supprimé le pod du broker en envoyant des messages, aucun message perdu, et sans opérateur le broker revient en dix secondes au lieu de cinquante-quatre : j'ai abandonné l'opérateur. Une difficulté : un réglage de droits sur le volume empêchait le redémarrage, je l'ai retiré. Keycloak : quinze cas d'autorisation vérifiés. Observabilité : environ six cents mégaoctets, version allégée. Les deux derniers protocoles mesurent le déploiement et la montée en charge. Kafka est écarté sans essai : trop lourd pour ce besoin. »
+**Notes orales** : « Un protocole d'expérimentation n'est pas un guide d'installation. Chacun des miens suit huit rubriques : la question posée, les technologies et leurs interactions, l'environnement avec les versions exactes, les étapes rejouables par un script, les résultats mesurés, les difficultés, les limites et la décision. Premier exemple, RabbitMQ : producteur, exchange, file, consommateur. J'ai supprimé le pod du broker en envoyant des messages, aucun message perdu, et sans opérateur le broker revient en dix secondes au lieu de cinquante-quatre : j'ai abandonné l'opérateur. Une difficulté : un réglage de droits sur le volume empêchait le redémarrage, je l'ai retiré. Keycloak : quinze cas d'autorisation vérifiés. Observabilité : environ six cents mégaoctets, version allégée. Les trois derniers mesurent le déploiement, la charge et un essai sur Azure. Kafka est écarté sans essai : trop lourd pour ce besoin. »
 
 **Transition** : « Voyons maintenant la fonctionnalité métier réalisée sur cette base. »
 
@@ -319,13 +320,14 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 
 **Minutes** : 1:00, cumul 14:00.
 
-**Message clé** : sous un pic de 200 utilisateurs (protocole 5, deux exécutions) l'HPA passe de 2 à 5 pods en une minute sans erreur, et un pod supprimé en pleine charge est remplacé en 5 à 6 secondes sans requête perdue ; l'environnement est un cluster Kubernetes local.
+**Message clé** : sous un pic de 200 utilisateurs (protocole 5, deux exécutions) l'HPA passe de 2 à 5 pods en une minute sans erreur, et un pod supprimé en pleine charge est remplacé en 5 à 6 secondes sans requête perdue ; ces mesures viennent d'un cluster Kubernetes local ; le même chart a été déployé une fois sur Azure AKS.
 
 **Contenu** (3 grands nombres à côté de la capture) :
 
 - 2 à 5 réplicas prêts en 60 s et 59 s.
 - Pod supprimé remplacé en 4,9 s et 6,0 s, 0 requête perdue (533 et 642 requêtes).
 - 0 réponse 5xx sur 20 235 et 19 831 requêtes.
+- Environnement managé : AKS éphémère, un cycle le 06/12, 0,08 € ; charge non rejouée.
 
 **Visuel** : [`grafana-pic-catalog-service.png`](../04-experimentations/05-charge-disponibilite/resultats/20261111-1930/grafana-pic-catalog-service.png) de la seconde exécution (débit, latence p95, taux d'erreur, réplicas, CPU), les trois chiffres à droite en grand.
 
@@ -339,11 +341,12 @@ Vérification : 1:00 × 5 + 0:45 + 1:15 + 6:00 + 1:00 + 1:15 + 1:00 + 0:45 + 1:0
 | 0 réponse 5xx sur 20 235 requêtes (06/11) ; 0 sur 19 831 (11/11) | [indicateurs, relevé de la phase 8](../01-qualite/indicateurs.md#mesures-du-06112026-phase-8), [résumé du 11/11](../04-experimentations/05-charge-disponibilite/resultats/20261111-1930/resume.md) |
 | Auto-réparation sans charge : 7,1 s | [protocole 4](../04-experimentations/04-deploiement/protocole.md) |
 | En direct : 300 utilisateurs simulés | [script de la démonstration](demo/script-demo.md) |
-| ADR acceptée sous réserve de la validation de l'intervenant, repli Oracle OKE Always Free | [ADR 0006](../02-architecture/adr/0006-kubernetes-local-k3d-argocd.md) |
+| ADR acceptée sous réserve de la validation de l'intervenant | [ADR 0006](../02-architecture/adr/0006-kubernetes-local-k3d-argocd.md) |
+| AKS : `smoke.sh` 25 sur 25, Playwright 9 sur 9, 0,0816 € ; HPA non rejoué | [protocole 6](../04-experimentations/06-aks/protocole.md), [ADR 0009](../02-architecture/adr/0009-aks-ephemere.md) |
 
-**Critères** : 5 (disponibilité et montée en charge démontrées, honnêteté sur le cluster local), 1 (protocole 5).
+**Critères** : 5 (disponibilité et montée en charge démontrées, honnêteté sur le cluster local), 1 (protocoles 5 et 6).
 
-**Notes orales** : « Ce que vous avez vu en direct est mesuré dans le protocole cinq, rejoué deux fois. Le protocole mesure deux cents utilisateurs ; en direct, j'en lance trois cents, pour être sûr d'atteindre cinq réplicas à froid. Sous le pic du protocole, le HPA a fait passer le catalogue de deux à cinq pods en une minute, les deux fois. Un pod supprimé en pleine charge a été remplacé en cinq à six secondes, sans requête perdue. Sur chaque pic, environ vingt mille requêtes, zéro erreur serveur. Soyons honnêtes sur l'environnement : c'est un cluster Kubernetes local, pas un service géré. Je l'ai choisi pour son coût nul et sa reproductibilité. Si un environnement managé est exigé, le repli prévu est Oracle OKE, mais je ne l'ai pas testé. Je ne démontre pas de panne de nœud : sans règle de placement, le résultat serait aléatoire. C'est une limite écrite. »
+**Notes orales** : « Ce que vous avez vu en direct est mesuré dans le protocole cinq, à deux cents utilisateurs ; en direct, j'en lance trois cents pour atteindre le plafond à froid. Le catalogue passe de deux à cinq pods en une minute. Un pod supprimé en pleine charge est remplacé en cinq à six secondes, sans requête perdue, et aucune erreur serveur. Ce cluster est local, pas géré. J'ai donc déployé une fois le même chart et les mêmes images sur Azure AKS : tests réussis, puis suppression, pour huit centimes. Je n'y ai pas rejoué la montée en charge, les bases restent dans le cluster et le certificat n'est reconnu que par mon poste. Je ne démontre pas de panne de nœud : c'est une limite écrite. »
 
 **Transition** : « Ces mesures s'inscrivent dans cinq indicateurs de qualité suivis à chaque version. »
 
@@ -518,7 +521,7 @@ Deux résultats attendus à 12 mois, en grands nombres : criticité cumulée de 
 **Contenu** (4 puces) :
 
 - Limites : cluster local, une seule instance PostgreSQL, publication sans outbox, déploiement lancé à la main (L1 à L25).
-- Suite : si un Kubernetes managé est exigé, Oracle OKE (le même chart devrait s'y déployer ; non testé à ce jour) ; service anti-fraude sur `article.events`.
+- Suite : charge à rejouer sur AKS si un environnement managé est exigé ; service anti-fraude sur `article.events`.
 - Plan : 58 actions, d'abord les 7 risques critiques.
 - Tout se rejoue par script : README suivi sur un cluster neuf.
 
@@ -535,7 +538,7 @@ Deux résultats attendus à 12 mois, en grands nombres : criticité cumulée de 
 
 **Critères** : 10 (discours structuré, conclusion), et rappel de 1 à 9.
 
-**Notes orales** : « Pour conclure. Le POC prouve que la chaîne complète fonctionne : un besoin métier, deux services qui communiquent par événements, un pipeline qui bloque sur les défauts, un cluster qui monte en charge et se répare, des indicateurs mesurés et un plan de sécurité. Ses limites sont connues : un cluster local, une seule instance de base de données, des événements publiés sans outbox, un déploiement lancé à la main. Elles sont numérotées de L1 à L25 et alimentent le plan de remédiation. La suite : si vous exigez un environnement managé, le même chart devrait se déployer sur Oracle OKE, mais je ne l'ai pas encore testé ; puis l'outbox et le service anti-fraude. Tout ce que je vous ai montré se rejoue par script, depuis un cluster vide : le README, suivi tel quel, a donné un déploiement en moins de trois minutes. Merci, je suis prêt pour vos questions. »
+**Notes orales** : « Pour conclure. Le POC prouve que la chaîne complète fonctionne : un besoin métier, deux services qui communiquent par événements, un pipeline qui bloque sur les défauts, un cluster qui monte en charge et se répare, des indicateurs mesurés et un plan de sécurité. Ses limites sont connues : un cluster local, une seule instance de base de données, des événements publiés sans outbox, un déploiement lancé à la main. Elles sont numérotées de L1 à L25 et alimentent le plan de remédiation. La suite : le même chart s'est déployé une fois sur Azure AKS, où il reste à rejouer la charge ; puis l'outbox et le service anti-fraude. Tout ce que je vous ai montré se rejoue par script, depuis un cluster vide : le README, suivi tel quel, a donné un déploiement en moins de trois minutes. Merci, je suis prêt pour vos questions. »
 
 **Transition** : fin de l'exposé ; les 15 minutes d'échange suivent (questions et glossaire : tâche P10-04).
 

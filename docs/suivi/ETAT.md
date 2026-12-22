@@ -4,7 +4,7 @@
 
 ## Phase en cours
 
-**Phase 14 ouverte le 06/12/2026** (décision de Lucas) : déploiement éphémère sur Azure AKS (abonnement Azure for Students, 90 € de crédit jusqu'au 20/11/2027). Le cluster est créé à la demande, déployé avec le même chart, puis supprimé après usage. Tâches : P14-00 (CVE du scan nocturne, préalable), P14-01 (déploiement paramétré), P14-02 (`deploy/azure/azure.sh`), P14-03 (premier déploiement réel, en présence de Lucas), P14-04 (protocole 6, ADR 0009, documentation).
+**Phase 14 terminée le 22/12/2026**, ouverte le 06/12/2026 (décision de Lucas) : déploiement éphémère sur Azure AKS (abonnement Azure for Students, 90 € de crédit jusqu'au 20/11/2027). Le cluster est créé à la demande, déployé avec le même chart, puis supprimé après usage. Tâches : P14-00 (CVE du scan nocturne, préalable), P14-01 (déploiement paramétré), P14-02 (`deploy/azure/azure.sh`), P14-03 (premier déploiement réel, en présence de Lucas), P14-04 (protocole 6, ADR 0009, documentation).
 
 **Phase 10 terminée le 12/11/2026** (soutenance) pour la part du chef et des agents : README et guide du jury (P10-01), démo de 6 min outillée (P10-02), support de 20 min et diaporama de 23 diapositives (P10-03, https://claude.ai/artifact/MdhpZcHvTz1qiuib1BMHoU, privé), 68 questions probables et glossaire de 79 termes (P10-04), protocole 5 rejoué le 11/11. **Restent à Lucas** : vidéo de secours, 2 ou 3 répétitions minutées, réponse à « avez-vous réalisé ce POC seul, avec quels outils ? », relecture des références juridiques « à confirmer » et des montants des échelles d'impact, acceptation des risques résiduels R-01, R-30 et R-34, cluster reconstruit la veille (liste « La veille » de `docs/07-soutenance/demo/script-demo.md`).
 
@@ -86,14 +86,14 @@ Identifiant : `P<phase>-<numéro>` (ex. `P2-01`). Branche : `phase-<N>/<nom-tach
 | P14-00 | CVE du scan Trivy nocturne (OpenSSL, BusyBox) et cache de build | developpeur | `phase-14/cve-nocturne` | fusionnée |
 | P14-01 | Déploiement paramétré : domaine, contexte, classe de stockage | developpeur | `phase-14/deploiement-parametre` | fusionnée |
 | P14-03 | Premier déploiement réel sur AKS | chef (avec Lucas) | main | terminée |
-| P14-04 | Documentation AKS : protocole 6, ADR 0009, architecture, soutenance | developpeur | `phase-14/doc-aks` | en cours |
+| P14-04 | Documentation AKS : protocole 6, ADR 0009, architecture, soutenance | developpeur | `phase-14/doc-aks` | fusionnée |
 | P14-02 | Script `deploy/azure/azure.sh` : cluster AKS éphémère | developpeur | `phase-14/azure-script` | fusionnée |
 
 Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-P14-04 confiée au développeur sur `phase-14/doc-aks`. En parallèle, le chef suit les issues Trivy #69 à #74 (glibc, shadow, BusyBox ; scan nocturne rouge depuis le 09/12) : le push du brief reconstruit les images sans cache, ce qui doit suffire depuis P14-00 ; vérifier par un lancement manuel de `trivy-nightly`, puis fermer les issues. Ensuite : audit et fusion de P14-04, mise à jour du diaporama en ligne (mentions d'Oracle OKE), CLAUDE.md, fin de la phase 14.
+Relancer `trivy-nightly` sur les images reconstruites ; s'il est vert, fermer les issues #69 à #74, sinon traiter les CVE restantes. Ensuite, plus de tâche ouverte pour les agents : restent les actions de Lucas (fin de l'avancement dans `CLAUDE.md`). À proposer : reconstruction hebdomadaire des images, protocole 5 rejoué sur AKS.
 
 ## Décisions en attente
 
@@ -104,6 +104,8 @@ P14-04 confiée au développeur sur `phase-14/doc-aks`. En parallèle, le chef s
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+22/12/2026 13:58 — P14-04 fusionnée (un écart de l'audit écarté, trois corrigés par le chef) ; diaporama mis à jour (diapositives 5, 8 et 14) ; phase 14 terminée.
 
 22/12/2026 13:50 — P14-03 terminée (coût réel : 0,08 € pour le cycle) ; brief P14-04, tâche lancée ; issues Trivy #69 à #74 constatées.
 

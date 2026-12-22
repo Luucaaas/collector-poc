@@ -92,9 +92,9 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 
 **Critères** : 1.
 
-**À dire.** Chaque protocole pose une question à laquelle l'expérience répond par oui ou non, puis suit huit rubriques : la question, les technologies et leurs interactions, l'environnement avec les versions exactes, les étapes (une seule commande, `run.sh`), les résultats mesurés, les difficultés, les limites et la décision. Un guide d'installation s'arrête à « ça démarre ». Ici, chaque protocole finit par une décision, reprise dans une ADR : par exemple l'abandon des opérateurs dans l'ADR 0008. Tout se rejoue sur un cluster jetable.
+**À dire.** Chaque protocole pose une question à laquelle l'expérience répond par oui ou non, puis suit huit rubriques : la question, les technologies et leurs interactions, l'environnement avec les versions exactes, les étapes (une seule commande, `run.sh`, ou `azure.sh` pour le sixième), les résultats mesurés, les difficultés, les limites et la décision. Un guide d'installation s'arrête à « ça démarre ». Ici, chaque protocole finit par une décision, reprise dans une ADR : par exemple l'abandon des opérateurs dans l'ADR 0008. Tout se rejoue sur un cluster jetable.
 
-**Chiffres.** Cinq protocoles exécutés (trois technologies, le déploiement du POC, la charge et la disponibilité) ; une sixième ligne, Kafka, est marquée « non réalisée » ([index des expérimentations](../04-experimentations/README.md)).
+**Chiffres.** Six protocoles exécutés (trois technologies, le déploiement du POC, la charge et la disponibilité, le déploiement sur AKS) ; la ligne Kafka est marquée « non réalisée » ([index des expérimentations](../04-experimentations/README.md)).
 
 **À montrer.** [Modèle commun des protocoles](../04-experimentations/README.md#modèle-commun-des-protocoles) puis un protocole au choix, par exemple le [protocole 1](../04-experimentations/01-rabbitmq/protocole.md), section 5 (résultats) et section 8 (décision).
 
@@ -128,11 +128,11 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 
 **Critères** : 1, 2.
 
-**À dire.** Je l'ai décidé le 2 novembre : l'ADR 0003 le rejette déjà sur des critères écrits, trois protocoles couvraient déjà le critère et Kafka est lourd pour un Docker Desktop de 8 Go. Kafka est donc écarté sans essai, et la ligne 6 de l'index le dit. Le choix repose sur la documentation et sur une hypothèse de volume, quelques événements par seconde, que la direction doit encore confirmer. Si la relecture de l'historique devient nécessaire, par exemple pour l'analyse des ventes, Kafka reste envisagé dans la cible.
+**À dire.** Je l'ai décidé le 2 novembre : l'ADR 0003 le rejette déjà sur des critères écrits, trois protocoles couvraient déjà le critère et Kafka est lourd pour un Docker Desktop de 8 Go. Kafka est donc écarté sans essai, et la dernière ligne de l'index le dit. Le choix repose sur la documentation et sur une hypothèse de volume, quelques événements par seconde, que la direction doit encore confirmer. Si la relecture de l'historique devient nécessaire, par exemple pour l'analyse des ventes, Kafka reste envisagé dans la cible.
 
 **Chiffres.** Hypothèse de dimensionnement : quelques milliers d'articles et de changements de prix par jour, soit quelques événements par seconde au pic ([ADR 0003](../02-architecture/adr/0003-rabbitmq-plutot-que-kafka.md), contexte). Ordre de grandeur, pas une mesure.
 
-**À montrer.** [Index des expérimentations](../04-experimentations/README.md), ligne 6 ; [ADR 0003](../02-architecture/adr/0003-rabbitmq-plutot-que-kafka.md), section Avantages et inconvénients.
+**À montrer.** [Index des expérimentations](../04-experimentations/README.md), ligne Kafka ; [ADR 0003](../02-architecture/adr/0003-rabbitmq-plutot-que-kafka.md), section Avantages et inconvénients.
 
 **Limite à reconnaître.** Kafka n'a pas été testé. Voir aussi la question [Q49](#q49-pourquoi-rabbitmq-et-pas-kafka-).
 
@@ -328,13 +328,13 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 
 **Critères** : 5.
 
-**À dire.** Au sens strict, non : le plan de contrôle tourne sur mon poste, pas chez un fournisseur. C'est écrit dans l'ADR 0006. En revanche c'est un vrai Kubernetes, k3s, distribution certifiée CNCF, à trois nœuds, avec un orchestrateur qui recrée les pods, un autoscaler et un routage par Ingress. Je l'ai choisi pour son coût nul, sa reproductibilité et parce qu'il fonctionne hors ligne. L'ADR est acceptée sous réserve de la validation de l'intervenant. Si un service managé est exigé, le repli est Oracle OKE Always Free avec le même chart, mais je ne l'ai pas testé.
+**À dire.** Au sens strict, non : son plan de contrôle tourne sur mon poste. C'est pourquoi j'ai aussi déployé le POC sur Azure AKS, où le plan de contrôle est géré par le fournisseur, avec le même chart et les mêmes images : tous les contrôles réussis, puis tout supprimé, pour 8 centimes. k3d reste la référence, gratuite et hors ligne. Deux réserves : je n'ai pas rejoué la montée en charge sur AKS, et les bases, le broker et Keycloak restent dans le cluster.
 
-**Chiffres.** 1 server + 2 agents ; images amd64 et arm64 ([architecture du POC](../02-architecture/architecture-poc.md)).
+**Chiffres.** Un seul cycle, le 06/12/2026 : `up` en 549 s, `smoke.sh` 25 sur 25, Playwright 9 sur 9, `down` en 503 s, 0,0816 € ([protocole 6](../04-experimentations/06-aks/protocole.md)).
 
-**À montrer.** [ADR 0006](../02-architecture/adr/0006-kubernetes-local-k3d-argocd.md), conséquences ; [placement des nœuds](../02-architecture/img/placement-noeuds.svg).
+**À montrer.** [Protocole 6](../04-experimentations/06-aks/protocole.md), sections 5 et 7 ; [ADR 0009](../02-architecture/adr/0009-aks-ephemere.md).
 
-**Limite à reconnaître.** Repli non testé ; plan de contrôle unique (L16), migration vers un Kubernetes managé à PA-51.
+**Limite à reconnaître.** HPA et suppression d'un pod sous charge mesurés sur k3d seulement ; certificat mkcert reconnu par mon seul poste ; accord de l'intervenant sur le critère 5 non obtenu. Migration de production vers un Kubernetes managé européen : PA-51.
 
 ### Q21. Comment fonctionne l'HPA, et pourquoi redescend-il lentement ?
 
@@ -724,13 +724,13 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 
 **Critères** : 5, 2.
 
-**À dire.** Trois contraintes : coût nul et durable, reproductibilité par script, démonstration possible hors ligne. Un cloud avec crédits d'essai peut disparaître avant la soutenance. k3d lance un vrai Kubernetes multi-nœuds où l'on démontre auto-réparation, HPA et Ingress, ce que docker-compose ne fait pas. Le chart Helm est indépendant du fournisseur et les images sont multi-architecture : le passage à un Kubernetes managé ne change pas le code.
+**À dire.** Trois contraintes : coût nul et durable, reproductibilité par script, démonstration possible hors ligne. Un cloud avec crédits d'essai peut disparaître avant la soutenance. k3d lance un vrai Kubernetes multi-nœuds où l'on démontre auto-réparation, HPA et Ingress, ce que docker-compose ne fait pas. Le chart Helm est indépendant du fournisseur et les images sont multi-architecture : j'ai vérifié une fois sur Azure AKS que le passage à un Kubernetes managé ne change ni le chart ni les images.
 
 **Chiffres.** 1 server + 2 agents ; déploiement en 174 s ([ADR 0006](../02-architecture/adr/0006-kubernetes-local-k3d-argocd.md), [fiche P10-01](../suivi/taches/P10-01.md)).
 
 **À montrer.** [ADR 0006](../02-architecture/adr/0006-kubernetes-local-k3d-argocd.md), options étudiées.
 
-**Limite à reconnaître.** Ce n'est pas un environnement managé au sens strict (Q20) ; repli OKE non testé.
+**Limite à reconnaître.** k3d n'est pas un environnement managé au sens strict (Q20) ; l'essai sur AKS n'a été fait qu'une fois, sans test de charge ([protocole 6](../04-experimentations/06-aks/protocole.md)).
 
 ### Q53. Pourquoi Keycloak ?
 

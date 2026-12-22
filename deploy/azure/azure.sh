@@ -33,9 +33,9 @@ NODE_VM_SIZE="${NODE_VM_SIZE:-Standard_B2s_v2}"
 # AKS GA 2026-03, end of life 2027-03 (Microsoft Learn "supported Kubernetes versions"), same minor as the local k3s.
 K8S_VERSION="${K8S_VERSION:-1.35}"
 EXPECTED_SUBSCRIPTION="Azure for Students"
-# ESTIMATE (euros per hour, 2 x B2s_v2 + OS disks + Standard load balancer and public IP + data disks).
-# AKS Free tier: control plane at no cost. Check the real figure in Cost Management.
-COST_EUR_PER_HOUR="0.30"
+# ESTIMATE, euros per hour. Measured once (2026-12-06, Cost Management): 0.0816 EUR for a cluster that
+# existed about 30 minutes, i.e. about 0.16 EUR per hour. Rounded up to keep a margin.
+COST_EUR_PER_HOUR="0.20"
 
 CTX="aks-collector"          # kubeconfig context name (fixed: it is passed to deploy.sh)
 NODE_RG="MC_${RG}_${CLUSTER}_${AZ_LOCATION}"   # default name of the node group created by AKS

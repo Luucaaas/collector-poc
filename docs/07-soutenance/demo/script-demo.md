@@ -177,7 +177,7 @@ Revenir au terminal **dès que le panneau Réplicas de Grafana montre 4 ou 5 pod
 
 **Ce qu'on dit pour finir.** « Le retour à 2 pods se fait ensuite tout seul, au bout de 5 à 10 minutes (mesuré au protocole 5 et pendant les répétitions) : c'est la fenêtre de stabilisation de l'HPA, une protection contre les yoyos. Les mesures complètes sont dans le protocole 5 : 200 utilisateurs, 2 à 5 réplicas en 60 secondes, 20 235 requêtes sans une réponse 5xx. »
 
-**Critère** : 5 (environnement managé, montée en charge et disponibilité **démontrées**), avec le critère 6 en appui (latence p95 et taux d'erreur des indicateurs).
+**Critère** : 5 (montée en charge et disponibilité **démontrées** sur le cluster local ; l'environnement managé est traité par le protocole 6), avec le critère 6 en appui (latence p95 et taux d'erreur des indicateurs).
 
 **Plan de secours étape 3.**
 

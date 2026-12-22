@@ -10,11 +10,11 @@ Ce guide répond à une question : **pour chacun des 10 critères de la grille, 
 
 | # | Critère | Livrable principal | Preuve la plus parlante |
 | --- | --- | --- | --- |
-| 1 | Protocole d'expérimentation | [5 protocoles reproductibles](../04-experimentations/README.md) | 0 message perdu sur 2 × 1 000, broker prêt en 10 s, déploiement à froid en 199 s |
+| 1 | Protocole d'expérimentation | [6 protocoles reproductibles](../04-experimentations/README.md) | 0 message perdu sur 2 × 1 000, broker prêt en 10 s, déploiement à froid en 199 s |
 | 2 | Qualité du POC | [Architecture du POC](../02-architecture/architecture-poc.md), [README exécutable](../../README.md) | README suivi tel quel sur un cluster neuf : déploiement en 174 s, 6 parcours sur 6 |
 | 3 | Fonctionnalité métier | [5 user stories](../03-backlog/user-stories.md) | 17 critères d'acceptation sur 17, 9 tests Playwright sur 9 dont un contrôle d'accessibilité axe (21/11/2026) |
 | 4 | CI/CD | [Schéma](../01-qualite/cicd.md) et [conformité du pipeline](../01-qualite/conformite-pipeline.md) | Run `backend` de 11 jobs verts, blocages démontrés par des runs rouges |
-| 5 | Environnement d'exécution | [Protocole 5](../04-experimentations/05-charge-disponibilite/protocole.md) | HPA de 2 à 5 réplicas en 60 s, pod remplacé en 4,9 s sans erreur |
+| 5 | Environnement d'exécution | [Protocole 5](../04-experimentations/05-charge-disponibilite/protocole.md), [protocole 6](../04-experimentations/06-aks/protocole.md) | HPA de 2 à 5 réplicas en 60 s, pod remplacé en 4,9 s sans erreur (k3d) ; déploiement sur Azure AKS pour 0,08 € |
 | 6 | Indicateurs qualité | [5 indicateurs mesurés](../01-qualite/indicateurs.md) | Couverture 98,45 % et 97,66 %, 0 réponse 5xx, dette chiffrée et axes d'amélioration |
 | 7 | Processus de test | [Processus de test](../01-qualite/processus-test.md) | Tests unitaires, d'intégration, d'acceptation, de composants, de bout en bout, de charge et de sécurité, tous verts |
 | 8 | Sécurité | [Plan de remédiation](../06-securite/plan-remediation.md) | 62 risques, 58 actions, 17 bonnes pratiques prouvées dans le POC |
@@ -30,6 +30,7 @@ Ce guide répond à une question : **pour chacun des 10 critères de la grille, 
 | [Index et modèle commun](../04-experimentations/README.md) | Chaque protocole suit 8 rubriques : question posée, technologies et interactions, environnement (versions exactes), étapes reproductibles (`run.sh`), résultats mesurés, difficultés, limites, décision |
 | [1 RabbitMQ](../04-experimentations/01-rabbitmq/protocole.md), [2 Keycloak + TLS](../04-experimentations/02-keycloak-tls/protocole.md), [3 Observabilité](../04-experimentations/03-observabilite/protocole.md) | Les trois technologies testées en bac à sable, chacune sur un cluster jetable, avec journal d'exécution versionné dans `resultats/` |
 | [4 Déploiement](../04-experimentations/04-deploiement/protocole.md), [5 Charge et disponibilité](../04-experimentations/05-charge-disponibilite/protocole.md) | Le déploiement du POC lui-même et sa montée en charge, mesurés |
+| [6 AKS](../04-experimentations/06-aks/protocole.md) | Le même chart sur un Kubernetes managé éphémère : création, tests, suppression et coût, un seul cycle |
 | [Synthèse et conséquences pour le POC](../04-experimentations/README.md#synthèse-et-conséquences-pour-le-poc) | Ce que chaque expérience impose aux phases suivantes ; décisions reprises dans l'[ADR 0008](../02-architecture/adr/0008-infrastructure-images-officielles.md) |
 
 **Preuves mesurées**
@@ -122,6 +123,7 @@ Ce guide répond à une question : **pour chacun des 10 critères de la grille, 
 | [Architecture du POC, vue physique](../02-architecture/architecture-poc.md) | Cluster Kubernetes k3d (distribution k3s certifiée CNCF), 3 nœuds, Traefik, chart Helm, sondes, ressources bornées, HPA |
 | [Protocole 5](../04-experimentations/05-charge-disponibilite/protocole.md), [résumé de l'exécution](../04-experimentations/05-charge-disponibilite/resultats/20261106-1132/resume.md) | Montée en charge de l'HPA et suppression d'un pod en pleine charge, avec captures Grafana |
 | [Protocole 4](../04-experimentations/04-deploiement/protocole.md) | Déploiement à froid, mémoire et disque, auto-réparation, retour arrière d'une version défaillante |
+| [Protocole 6](../04-experimentations/06-aks/protocole.md), [ADR 0009](../02-architecture/adr/0009-aks-ephemere.md) | Environnement managé : Azure AKS créé à la demande puis supprimé |
 | [Grafana](../../deploy/README.md) | Tableau de bord « Collector - service » (débit, p95, taux d'erreur, réplicas) sur `https://grafana.127.0.0.1.sslip.io` |
 
 **Preuves mesurées**
@@ -133,8 +135,9 @@ Ce guide répond à une question : **pour chacun des 10 critères de la grille, 
 | Retour à 2 pods après la charge | 325 s | idem |
 | Réponses 5xx sur l'ensemble du pic | 0 réponse 5xx sur 20 235 requêtes | [indicateurs, relevé de la phase 8](../01-qualite/indicateurs.md#mesures-du-06112026-phase-8) |
 | Auto-réparation sans charge | 7,1 s, sans requête perdue | [protocole 4](../04-experimentations/04-deploiement/protocole.md) |
+| Sur Azure AKS, un cycle le 06/12/2026 | `smoke.sh` 25/25, Playwright 9/9, 0,0816 € | [protocole 6](../04-experimentations/06-aks/protocole.md) |
 
-**Limites assumées, à connaître avant la soutenance.** L'environnement est un **cluster Kubernetes local** (k3d), pas un service géré par un fournisseur : l'[ADR 0006](../02-architecture/adr/0006-kubernetes-local-k3d-argocd.md) est acceptée sous réserve de ce critère, avec un repli documenté (Oracle OKE Always Free, même chart Helm). Pas de démonstration de panne de nœud (placement non imposé, limite L8) ; le plafond de l'HPA est atteint vers 200 utilisateurs.
+**Limites assumées, à connaître avant la soutenance.** La référence et la démonstration tournent sur un **cluster Kubernetes local** (k3d), pas sur un service géré : l'[ADR 0006](../02-architecture/adr/0006-kubernetes-local-k3d-argocd.md) est acceptée sous réserve de ce critère, et l'accord de l'intervenant n'est pas obtenu. Le repli est un **AKS éphémère** ([ADR 0009](../02-architecture/adr/0009-aks-ephemere.md)), essayé une seule fois : **ni l'HPA ni la suppression d'un pod sous charge n'y ont été rejoués**, PostgreSQL, RabbitMQ et Keycloak restent dans le cluster, et le certificat mkcert n'est reconnu que par le poste de l'opérateur. Pas de démonstration de panne de nœud (placement non imposé, limite L8) ; le plafond de l'HPA est atteint vers 200 utilisateurs.
 
 ## 6. Pertinence et mesure des indicateurs de qualité
 

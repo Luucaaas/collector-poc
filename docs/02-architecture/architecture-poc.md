@@ -2,7 +2,7 @@
 
 Le POC réalise une tranche verticale de l'[architecture cible](architecture-cible.md) : **publication d'un article, contrôle automatique, événement, notification des acheteurs intéressés.** Il retient la solution la plus simple qui démontre chaque point évalué : découpage en services, communication asynchrone, sécurité, orchestration, disponibilité et montée en charge. Les éléments retirés sont listés, avec leur risque, en [section 8](#8-limites-assumées-du-poc), et justifiés dans l'ADR [0007](adr/0007-simplification-perimetre-poc.md).
 
-Tout tourne sur le Mac de développement, dans un cluster Kubernetes k3d de trois nœuds, déployé par le script `deploy/local/deploy.sh` (chart Helm générique pour les deux services et le front, manifestes pour l'infrastructure). Les contrats d'API, d'événements et de données sont dans [contrats.md](contrats.md). L'infrastructure (PostgreSQL, RabbitMQ, Keycloak) est installée à partir des **images officielles par des manifestes simples, sans opérateur ni cert-manager** ; seule la pile d'observabilité passe par un chart Helm ([ADR 0008](adr/0008-infrastructure-images-officielles.md)).
+Tout tourne sur le Mac de développement, dans un cluster Kubernetes k3d de trois nœuds, déployé par le script `deploy/local/deploy.sh` (chart Helm générique pour les deux services et le front, manifestes pour l'infrastructure) ; le même déploiement a été exécuté une fois sur un [AKS éphémère](#environnement-managé-à-la-demande--aks-éphémère). Les contrats d'API, d'événements et de données sont dans [contrats.md](contrats.md). L'infrastructure (PostgreSQL, RabbitMQ, Keycloak) est installée à partir des **images officielles par des manifestes simples, sans opérateur ni cert-manager** ; seule la pile d'observabilité passe par un chart Helm ([ADR 0008](adr/0008-infrastructure-images-officielles.md)).
 
 ![Vue logique du POC](img/architecture-poc.svg)
 
@@ -110,6 +110,21 @@ flowchart TB
 - **Stockage.** PostgreSQL et RabbitMQ utilisent des volumes du provisionneur `local-path` de k3s, liés au disque du nœud où ils ont été créés.
 - **Entrée du trafic.** k3d publie les ports 80 et 443 du Mac sur son conteneur `serverlb`, qui les répartit sur les 3 nœuds. ServiceLB, le répartiteur intégré à k3s, transmet ensuite le trafic à Traefik.
 
+### Environnement managé à la demande : AKS éphémère
+
+k3d reste l'environnement de référence. Pour disposer d'un Kubernetes **managé**, `deploy/azure/azure.sh` crée un cluster Azure AKS, y déploie le POC, puis le supprime ([ADR 0009](adr/0009-aks-ephemere.md)). Un seul cycle complet a été exécuté, le 06/12/2026 ([protocole 6](../04-experimentations/06-aks/protocole.md)) : `smoke.sh` 25 sur 25, Playwright 9 sur 9, 0,0816 €.
+
+| Sujet | k3d (référence) | AKS éphémère |
+| --- | --- | --- |
+| Chart, images, manifestes d'infrastructure | ceux du dépôt | **inchangés** (domaine et classe de stockage substitués au déploiement) |
+| Plan de contrôle et nœuds | 1 server et 2 agents, conteneurs sur le Mac | plan de contrôle géré par Azure (niveau Free), 2 nœuds `Standard_B2s_v2` |
+| Entrée du trafic | Traefik fourni par k3s, ServiceLB | Traefik installé par son chart, load balancer Azure limité à l'IP de l'opérateur |
+| Stockage | `local-path` | `managed-csi` (disques managés) |
+| Domaine et TLS | `127.0.0.1.sslip.io`, certificat mkcert | `<IP publique>.sslip.io`, certificat mkcert, reconnu par le seul poste de l'opérateur |
+| PostgreSQL, RabbitMQ, Keycloak | dans le cluster | dans le cluster : **pas de services managés** |
+
+**Limites sur AKS.** La montée en charge de l'HPA et la suppression d'un pod sous charge n'y ont pas été rejouées (preuves sur k3d, [protocole 5](../04-experimentations/05-charge-disponibilite/protocole.md)). Les limites de la [section 8](#8-limites-assumées-du-poc) restent valables, dont L3, L9, L11 et L12 ; seule L16 (plan de contrôle unique) ne s'applique pas à AKS, dont le plan de contrôle est géré par Azure. L'accord de l'intervenant sur le critère 5 n'est pas obtenu.
+
 ## 3. Choix techniques
 
 | Couche | Solution | Rôle dans le POC | ADR |
@@ -119,7 +134,7 @@ flowchart TB
 | Messagerie | RabbitMQ, client aio-pika | Exchange `topic` `article.events`, une file durable | 0003 |
 | Données | PostgreSQL, une instance, une base logique par service | Données séparées par service, isolées par les droits PostgreSQL | 0001, 0007 |
 | Identité | Keycloak, realm `collector` importé depuis un JSON | Jetons OIDC, rôles `buyer`, `seller`, `admin`, comptes de démo | 0004 |
-| Orchestration | k3d (k3s dans Docker), 1 server + 2 agents | Cluster Kubernetes multi-nœuds local | 0006 |
+| Orchestration | k3d (k3s dans Docker), 1 server + 2 agents ; AKS éphémère à la demande | Cluster Kubernetes multi-nœuds local ; environnement managé | 0006, 0009 |
 | Exposition et TLS | Traefik (fourni par k3s), certificat mkcert chargé comme Secret TLS | Routage par hôte et par chemin, HTTPS | 0006 |
 | Déploiement | Un chart Helm générique pour les 2 services et le front, script `deploy/local/deploy.sh` | 2 réplicas, sondes, HPA, ressources, secrets | 0006 |
 | Infrastructure | Images officielles `postgres`, `rabbitmq` et Keycloak, manifestes simples dans `deploy/infra`, Secrets générés par script | Installation sans opérateur ni cert-manager | 0008 |
@@ -141,7 +156,7 @@ Le chart Helm donne à chaque service **2 réplicas minimum**, des **sondes** `l
 > **À défendre à l'oral : pourquoi pas de démonstration de panne de nœud.** Sans règles de placement, rien ne garantit que les deux réplicas d'un service sont sur deux nœuds différents. Une démonstration de panne de nœud serait donc aléatoire. On démontre ce que le POC garantit vraiment, l'auto-réparation au niveau du pod et l'autoscaling, et on documente le reste dans les limites : répartition imposée, PodDisruptionBudget et stockage répliqué.
 
 > [!TIP]
-> **À défendre à l'oral : pourquoi k3d plutôt que docker-compose.** k3d lance une vraie distribution Kubernetes certifiée CNCF (k3s), sur plusieurs nœuds, dans des conteneurs Docker. On y démontre l'auto-réparation, l'autoscaling et le routage par Ingress, que docker-compose ne fournit pas. Le même chart Helm se déploie ensuite sur un Kubernetes managé.
+> **À défendre à l'oral : pourquoi k3d plutôt que docker-compose.** k3d lance une vraie distribution Kubernetes certifiée CNCF (k3s), sur plusieurs nœuds, dans des conteneurs Docker. On y démontre l'auto-réparation, l'autoscaling et le routage par Ingress, que docker-compose ne fournit pas. Le même chart Helm s'est aussi déployé sur un Kubernetes managé, Azure AKS ([protocole 6](../04-experimentations/06-aks/protocole.md)).
 
 ## 5. Points de sécurité
 
@@ -286,5 +301,5 @@ Chaque élément de l'architecture cible absent du POC laisse un risque connu. C
 | Critère | Élément d'architecture |
 | --- | --- |
 | 2. Qualité du POC (découpage, communication, sécurité, orchestration) | 2 services et 2 bases logiques, REST et AMQP, points S1 à S9, k3d + Helm |
-| 5. Environnement d'exécution (disponibilité, montée en charge) | 2 réplicas, sondes, HPA, démonstrations de perte d'un pod et de montée en charge |
+| 5. Environnement d'exécution (disponibilité, montée en charge) | 2 réplicas, sondes, HPA, démonstrations de perte d'un pod et de montée en charge (k3d) ; déploiement sur AKS éphémère |
 | 8. Sécurité | Points S1 à S9 dans le POC, limites L1 à L25 pour le plan de remédiation |

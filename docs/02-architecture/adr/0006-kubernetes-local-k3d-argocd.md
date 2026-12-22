@@ -1,5 +1,5 @@
 ---
-statut: acceptée (mise à jour le 2026-10-31, voir ADR 0007), sous réserve de la validation de l'intervenant (critère 5)
+statut: acceptée (mise à jour le 2026-10-31, voir ADR 0007 ; mise à jour par 0009 le 2026-12-06, pour le repli), sous réserve de la validation de l'intervenant (critère 5)
 date: 2026-10-30
 décideurs: Lucas (Lead Developer)
 ---
@@ -7,6 +7,8 @@ décideurs: Lucas (Lead Developer)
 # 0006 — Kubernetes local (k3d), Helm et déploiement par script
 
 Le nom du fichier mentionne Argo CD, retenu dans la première version de cet ADR. Il est conservé pour ne pas casser les liens.
+
+**Mise à jour par [0009](0009-aks-ephemere.md) (06/12/2026)** : le repli sur Oracle OKE décrit ci-dessous est remplacé par un AKS éphémère, essayé. Le texte d'origine est conservé.
 
 ## Contexte et problème
 

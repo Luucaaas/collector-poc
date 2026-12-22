@@ -147,7 +147,10 @@ SUPPORT_FIGURES: list[tuple[str, str, str, str, str]] = [
     ('D', 'Total de la démonstration', 'total 5 min 10 avec 50 s de marge', '5 min 10', 'docs/07-soutenance/demo/script-demo.md'),
     ('D', 'Marge', '50 s de marge', 'marge de 50 s', 'docs/07-soutenance/demo/script-demo.md'),
     ('8', "Réserve de l'ADR 0006", "sous réserve de la validation de l'intervenant", "sous réserve de la validation de l'intervenant", 'docs/02-architecture/adr/0006-kubernetes-local-k3d-argocd.md'),
-    ('8', 'Repli OKE', 'Oracle OKE Always Free', 'Oracle OKE Always Free', 'docs/02-architecture/adr/0006-kubernetes-local-k3d-argocd.md'),
+    ('5', 'Coût AKS', '0,0816 €', '0,0816', 'docs/04-experimentations/06-aks/protocole.md'),
+    ('8', 'AKS : coût du cycle', '0,0816 €', '0,0816', 'docs/04-experimentations/06-aks/protocole.md'),
+    ('8', 'AKS : test de fumée', '`smoke.sh` 25 sur 25', '25 OK, 0 FAIL', 'docs/04-experimentations/06-aks/protocole.md'),
+    ('8', 'AKS : Playwright', 'Playwright 9 sur 9', '9 sur 9', 'docs/04-experimentations/06-aks/protocole.md'),
     ('8', 'Pod remplacé', 'Pod remplacé en 4,9 s', 'pod supprimé remplacé en 4,9 s', 'docs/04-experimentations/README.md'),
     ('8', 'Échecs pendant la suppression', '0 échec sur 533 requêtes', '0 échec sur 533 requêtes', 'docs/04-experimentations/README.md'),
     ('10', 'Échecs pendant la suppression', '0 échec sur 533 requêtes', '0 échec sur 533 requêtes', 'docs/04-experimentations/README.md'),
@@ -513,6 +516,9 @@ def check_support_counts(failures: list[str]) -> int:
 # Figures of questions.md: (text as written in questions.md or glossaire.md, text as written
 # in the source file, source file). Same normalization as FIGURES.
 QUESTIONS_FIGURES: list[tuple[str, str, str]] = [
+    ('0,0816 €', '0,0816', 'docs/04-experimentations/06-aks/protocole.md'),
+    ('`up` en 549 s', '549 s', 'deploy/azure/README.md'),
+    ('`down` en 503 s', '503 s', 'deploy/azure/README.md'),
     ('9,995 s sans opérateur contre 54,164 s', '9,995 s', 'docs/02-architecture/adr/0008-infrastructure-images-officielles.md'),
     ('9,995 s sans opérateur contre 54,164 s', '54,164 s', 'docs/02-architecture/adr/0008-infrastructure-images-officielles.md'),
     ('64 Mi de mémoire en moins', 'La mémoire baisse de 64 Mi', 'docs/02-architecture/adr/0008-infrastructure-images-officielles.md'),

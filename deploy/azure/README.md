@@ -53,16 +53,11 @@ Le même POC (même chart Helm, mêmes images, mêmes scripts `deploy/local/depl
 
 ## Coûts
 
-Estimation : environ **0,30 € par heure** tant que le cluster existe (2 nœuds, disques, load balancer standard et IP publique ; plan de contrôle gratuit). Constante `COST_EUR_PER_HOUR` dans le script, à vérifier dans Cost Management lors du premier vrai `up` (P14-03). Une démo de 30 minutes coûte donc de l'ordre de 0,15 €. **Toujours terminer par `down`**, puis `status` : « Nothing exists ».
+**Mesuré** sur le seul cycle complet (06/12/2026) : **0,0816 €** pour un cluster qui a existé environ 30 minutes (Cost Management, `ActualCost` du 01/12 au 22/12/2026, abonnement entier : machines virtuelles 0,0527 €, stockage 0,0183 €, réseau virtuel 0,0107 €, load balancer 0 €, bande passante 0,000003 €). Soit environ **0,16 € par heure** (calcul). La constante `COST_EUR_PER_HOUR` du script affiche 0,20 €, une estimation prudente (l'estimation d'avant l'exécution était de 0,30 €). **Toujours terminer par `down`**, puis `status` : « Nothing exists ».
 
-## À confirmer au premier lancement réel (P14-03)
+## Confirmé au premier lancement réel (P14-03, 06/12/2026)
 
-`azure.sh` n'a été vérifié qu'avec un faux `az` (sans réseau). Au premier vrai `check` puis `up`, confirmer :
-
-- **Version de Kubernetes** : `az aks get-versions --location <région>` doit proposer `1.35` (alias de version mineure) ; sinon régler `K8S_VERSION`.
-- **Champs de sortie** : `az vm list-skus` (`family`, `capabilities[name=vCPUs]`), `az vm list-usage` (`name.value`, `currentValue`, `limit`, famille `standardBSFamily`) et la stratégie de régions (`az policy assignment list`, paramètre `listOfAllowedLocations`). Si la liste des régions est illisible ou vide, `check` s'arrête, sauf `ALLOW_UNVERIFIED_REGION=1`.
-- **`--ssh-access disabled` avec `--no-ssh-key`** : acceptés ensemble par `az aks create` ; sinon `check` retombe sur `--generate-ssh-keys` avec un avertissement.
-- **Nom exact de l'abonnement** : `az account show --query name -o tsv` doit valoir « Azure for Students ».
+`azure.sh` avait été écrit avec un faux `az`, sans réseau. Le premier `check` puis le premier `up` réels ont confirmé ou corrigé les hypothèses ci-dessous.
 
 **Constats du premier `check` réel (06/12/2026, azure-cli 2.94.0)** :
 - **Fournisseurs de ressources** : sur l'abonnement neuf, ils n'étaient pas enregistrés. `az vm list-usage` renvoyait une liste vide, et les tailles de machines manquaient. Ils ont été enregistrés une fois avec `az provider register` (gratuit). `check` le vérifie désormais.
@@ -83,6 +78,8 @@ Estimation : environ **0,30 € par heure** tant que le cluster existe (2 nœuds
 
 ## Limites
 
-- Le script n'a pas été exécuté contre Azure (tâche P14-02) : le premier `up` réel est P14-03.
+- Un seul cycle complet a été exécuté (06/12/2026). La montée en charge de l'HPA et la suppression d'un pod sous charge n'ont pas été rejouées sur AKS ([protocole 6](../../docs/04-experimentations/06-aks/protocole.md)).
+- PostgreSQL, RabbitMQ et Keycloak tournent dans le cluster : ce ne sont pas des services managés d'Azure.
+- Le certificat mkcert n'est reconnu que par le poste de l'opérateur.
 - Les runners de GitHub ne joignent pas ce cluster (API et load balancer limités à l'IP de l'opérateur).
 - `deploy.sh` réutilise `deploy/local/.env` : les mots de passe sont ceux du cluster local.

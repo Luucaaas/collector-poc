@@ -195,7 +195,7 @@ Chaque exigence a une cible mesurable et un moyen de vérification. Les quatre i
 | --- | --- | --- | --- | --- |
 | ENF-29 | La charge absorbée augmente par ajout d'instances (scalabilité horizontale). | Scalabilité | HorizontalPodAutoscaler défini par le chart pour chaque service : de 2 à 5 réplicas à 70 % de CPU. Démontré sur `catalog-service` par le test de charge Locust | POC |
 | ENF-30 | La plateforme s'installe de façon reproductible. | Installabilité | Cluster, infrastructure et services déployés par script (`deploy/local/deploy.sh`, `helm upgrade --install`) en moins de 15 min sur un poste vierge. Déploiement GitOps (Argo CD) : cible | POC |
-| ENF-31 | Le déploiement ne dépend pas d'un fournisseur. | Adaptabilité | Charts Helm standards et images multi-architecture (amd64, arm64). La migration vers Oracle OKE ne nécessite aucune modification de code | POC partiel |
+| ENF-31 | Le déploiement ne dépend pas d'un fournisseur. | Adaptabilité | Charts Helm standards et images multi-architecture (amd64, arm64). Déploiement sur Azure AKS sans modification du chart ni des images, une fois, le 06/12/2026 ([protocole 6](../04-experimentations/06-aks/protocole.md)) ; aucun autre fournisseur essayé | POC partiel |
 | ENF-28 | L'outil anti-fraude est remplaçable par un produit tiers sans modifier les producteurs d'événements. | Remplaçabilité | Le contrat d'événements et l'exchange `article.events` sont sa seule dépendance | POC partiel |
 
 ## 5. Synthèse

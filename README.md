@@ -18,7 +18,7 @@ Le POC valide quatre points clés d'architecture :
 - **découpage** en deux services (`catalog-service`, `notification-service`), chacun avec sa base logique PostgreSQL ;
 - **communication par événements** (RabbitMQ), sans aucun appel HTTP entre les services ;
 - **sécurité** : Keycloak (OIDC, PKCE), jetons validés localement par chaque service, TLS, conteneurs non root ;
-- **hébergement et orchestration** : Kubernetes local (k3d) avec Traefik, Helm, 2 réplicas par service et un HPA de 2 à 5 réplicas.
+- **hébergement et orchestration** : Kubernetes local (k3d) avec Traefik, Helm, 2 réplicas par service et un HPA de 2 à 5 réplicas ; le même chart s'est déployé une fois sur un Kubernetes managé, un [AKS éphémère](deploy/azure/README.md) ([protocole 6](docs/04-experimentations/06-aks/protocole.md)).
 
 ![Architecture du POC](docs/02-architecture/img/architecture-poc.svg)
 
@@ -184,7 +184,7 @@ Pour repartir de zéro, y compris des mots de passe : supprimer aussi `deploy/lo
 docs/01-qualite          indicateurs ISO 25010, DevSecOps, schéma CI/CD et conformité, processus de test
 docs/02-architecture     architecture cible et POC, contrats, ADR, schémas (img/)
 docs/03-backlog          exigences, user stories, critères d'acceptation
-docs/04-experimentations 5 protocoles reproductibles (RabbitMQ, Keycloak + TLS, observabilité, déploiement, charge)
+docs/04-experimentations 6 protocoles reproductibles (RabbitMQ, Keycloak + TLS, observabilité, déploiement, charge, AKS)
 docs/05-competences      matrice de compétences, plan de formation
 docs/06-securite         rapport de scans (ZAP, Trivy, Sonar), analyse de risques, plan de remédiation
 docs/07-soutenance       guide du jury et script de vérification de ses liens et chiffres
@@ -195,6 +195,7 @@ tests/acceptance         17 tests d'acceptation pytest + httpx
 tests/load               scénarios Locust et résultats
 deploy/local             scripts du cluster k3d : check-tools.sh, cluster.sh, deploy.sh, smoke.sh,
                          publish-test-event.sh, check-monitoring.sh
+deploy/azure             cluster AKS éphémère : azure.sh (check, up, status, down, plan) et résultats
 deploy/infra             manifestes de PostgreSQL, RabbitMQ, Keycloak et values de kube-prometheus-stack
 deploy/helm              chart Helm générique des services et values par composant
 deploy/keycloak          realm `collector` importé au démarrage

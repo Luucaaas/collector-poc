@@ -8,6 +8,8 @@ Les termes à employer **exactement** devant un jury technique. Chaque ligne don
 | --- | --- | --- |
 | **Orchestrateur** | Logiciel qui place, surveille et recrée les conteneurs sur un ensemble de machines. | Kubernetes (k3s) : recrée un pod supprimé en 4,9 s sous charge ([protocole 5](../04-experimentations/05-charge-disponibilite/protocole.md)) |
 | **k3s, k3d** | k3s est une distribution Kubernetes légère certifiée CNCF ; k3d fait tourner chaque nœud de k3s dans un conteneur Docker. | Cluster `collector` : 1 server et 2 agents, créé par `deploy/local/cluster.sh` ([ADR 0006](../02-architecture/adr/0006-kubernetes-local-k3d-argocd.md)) |
+| **AKS** | *Azure Kubernetes Service* : Kubernetes managé d'Azure, dont le fournisseur gère le plan de contrôle. | Cluster créé et détruit par `deploy/azure/azure.sh`, un cycle complet le 06/12/2026 ([protocole 6](../04-experimentations/06-aks/protocole.md)) |
+| **Environnement managé éphémère** | Environnement géré par un fournisseur, créé pour un usage puis détruit, pour ne rien payer entre deux usages. | AKS à la demande, k3d reste la référence ([ADR 0009](../02-architecture/adr/0009-aks-ephemere.md)) |
 | **Nœud (server, agent)** | Machine du cluster. Le server porte le plan de contrôle (API, scheduler) ; les agents exécutent les pods. | Trois nœuds ; le server porte aussi des pods applicatifs ([architecture, section 2](../02-architecture/architecture-poc.md)) |
 | **Pod** | Plus petite unité de Kubernetes : un ou plusieurs conteneurs qui partagent le réseau. | Un pod de `catalog-service` par réplica |
 | **Réplica** | Copie d'un pod gérée par un Deployment. | 2 réplicas minimum par service, jusqu'à 5 avec l'HPA |
@@ -109,6 +111,6 @@ Les termes à employer **exactement** devant un jury technique. Chaque ligne don
 | Terme | Définition | Dans le POC |
 | --- | --- | --- |
 | **POC** | Preuve de faisabilité : le plus petit prototype qui valide les points d'architecture risqués. | Chaîne publier, contrôler, notifier ([ADR 0007](../02-architecture/adr/0007-simplification-perimetre-poc.md)) |
-| **ADR** | *Architecture Decision Record* : décision d'architecture avec son contexte, ses options et ses conséquences. | [ADR 0001 à 0008](../02-architecture/adr/README.md) |
+| **ADR** | *Architecture Decision Record* : décision d'architecture avec son contexte, ses options et ses conséquences. | [ADR 0001 à 0009](../02-architecture/adr/README.md) |
 | **RACI** | Tableau des rôles : réalise, rend des comptes, consulté, informé. | [Processus de test](../01-qualite/processus-test.md#raci) |
 | **Modèle de Kirkpatrick** | Évaluation d'une formation à quatre niveaux : réaction, apprentissage, comportement, résultats. | [Plan de formation](../05-competences/plan-formation.md#7-évaluation-modèle-de-kirkpatrick) |

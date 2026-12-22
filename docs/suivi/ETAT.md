@@ -85,14 +85,15 @@ Identifiant : `P<phase>-<numéro>` (ex. `P2-01`). Branche : `phase-<N>/<nom-tach
 | P13-04 | Documentation de la CI : schéma, contrat, conformité et plan | developpeur | `phase-13/doc-ci` | fusionnée |
 | P14-00 | CVE du scan Trivy nocturne (OpenSSL, BusyBox) et cache de build | developpeur | `phase-14/cve-nocturne` | fusionnée |
 | P14-01 | Déploiement paramétré : domaine, contexte, classe de stockage | developpeur | `phase-14/deploiement-parametre` | fusionnée |
-| P14-03 | Premier déploiement réel sur AKS | chef (avec Lucas) | main | en cours |
+| P14-03 | Premier déploiement réel sur AKS | chef (avec Lucas) | main | terminée |
+| P14-04 | Documentation AKS : protocole 6, ADR 0009, architecture, soutenance | developpeur | `phase-14/doc-aks` | en cours |
 | P14-02 | Script `deploy/azure/azure.sh` : cluster AKS éphémère | developpeur | `phase-14/azure-script` | fusionnée |
 
 Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-P14-03 : le premier cycle complet sur AKS est réussi le 06/12/2026 (`up` en 549 s, smoke 25/25, Playwright 9/9, `down` en 503 s, plus rien de facturé). Restent : le coût réel à relever dans Cost Management à partir du 07/12, puis P14-04 (protocole 6, ADR 0009, documents d'architecture, de soutenance et CLAUDE.md). Facultatif, à proposer à Lucas : rejouer le protocole 5 (HPA, suppression d'un pod sous charge) sur AKS.
+P14-04 confiée au développeur sur `phase-14/doc-aks`. En parallèle, le chef suit les issues Trivy #69 à #74 (glibc, shadow, BusyBox ; scan nocturne rouge depuis le 09/12) : le push du brief reconstruit les images sans cache, ce qui doit suffire depuis P14-00 ; vérifier par un lancement manuel de `trivy-nightly`, puis fermer les issues. Ensuite : audit et fusion de P14-04, mise à jour du diaporama en ligne (mentions d'Oracle OKE), CLAUDE.md, fin de la phase 14.
 
 ## Décisions en attente
 
@@ -103,6 +104,8 @@ P14-03 : le premier cycle complet sur AKS est réussi le 06/12/2026 (`up` en 549
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+22/12/2026 13:50 — P14-03 terminée (coût réel : 0,08 € pour le cycle) ; brief P14-04, tâche lancée ; issues Trivy #69 à #74 constatées.
 
 06/12/2026 19:16 — P14-03 : premier déploiement réel sur AKS. Un premier `up` a été bloqué par la MFA du tenant, sans aucune ressource créée ; après reconnexion, `up` en 549 s, smoke 25/25, Playwright 9/9 ; `down` en 503 s, plus rien du projet n'est facturé (reste `NetworkWatcherRG`, créé automatiquement par Azure et gratuit).
 

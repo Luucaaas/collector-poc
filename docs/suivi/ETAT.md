@@ -105,6 +105,8 @@ Plus de tâche ouverte pour les agents : restent les actions de Lucas (fin de l'
 
 ## Dernière mise à jour
 
+22/12/2026 14:23 — Répétition sur AKS lancée à 14:09 puis arrêtée par le chef : Lucas a décidé qu'une démo cloud n'est pas nécessaire, seule l'explication du déploiement sur le cloud l'est (Q20, Q52, protocole 6). Cluster supprimé à 14:23, vérifié : aucun groupe, cluster ou ressource du projet sur l'abonnement. Aucun nouveau résultat à citer : le cycle du 06/12/2026 reste le seul complet. Commandes `proof`, `load` et `allow` d'`azure.sh` non fusionnées et non éprouvées (branche locale `phase-14/demo-cloud`).
+
 22/12/2026 14:04 — `trivy-nightly` 51064291507 vert sur les images reconstruites (`sha-a6b0907`) ; issues #69 à #74 fermées.
 
 22/12/2026 13:58 — P14-04 fusionnée (un écart de l'audit écarté, trois corrigés par le chef) ; diaporama mis à jour (diapositives 5, 8 et 14) ; phase 14 terminée.

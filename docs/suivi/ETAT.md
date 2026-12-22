@@ -93,7 +93,7 @@ Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-Relancer `trivy-nightly` sur les images reconstruites ; s'il est vert, fermer les issues #69 à #74, sinon traiter les CVE restantes. Ensuite, plus de tâche ouverte pour les agents : restent les actions de Lucas (fin de l'avancement dans `CLAUDE.md`). À proposer : reconstruction hebdomadaire des images, protocole 5 rejoué sur AKS.
+Plus de tâche ouverte pour les agents : restent les actions de Lucas (fin de l'avancement dans `CLAUDE.md`). À proposer : reconstruction hebdomadaire des images, protocole 5 rejoué sur AKS.
 
 ## Décisions en attente
 
@@ -104,6 +104,8 @@ Relancer `trivy-nightly` sur les images reconstruites ; s'il est vert, fermer le
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+22/12/2026 14:04 — `trivy-nightly` 51064291507 vert sur les images reconstruites (`sha-a6b0907`) ; issues #69 à #74 fermées.
 
 22/12/2026 13:58 — P14-04 fusionnée (un écart de l'audit écarté, trois corrigés par le chef) ; diaporama mis à jour (diapositives 5, 8 et 14) ; phase 14 terminée.
 

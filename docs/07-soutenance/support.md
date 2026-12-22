@@ -13,40 +13,41 @@ Sources de cadrage : [guide du jury](guide-jury.md) (preuves et chiffres par cri
 
 ## Plan minuté
 
-**20 minutes au total : 15 diapositives (14 min) et une démonstration de 6 minutes.** La démonstration est placée après le pipeline : elle montre le pipeline réel, le parcours métier et la montée en charge, puis les diapositives suivantes lisent ce qu'elle vient de prouver. Le script de démonstration mesure 5 min 10 s et garde 50 s de marge : les 6 minutes les contiennent.
+**20 minutes au total : 16 diapositives (14 min) et une démonstration de 6 minutes.** La démonstration est placée après le pipeline : elle montre le pipeline réel, le parcours métier et la montée en charge, puis les diapositives suivantes lisent ce qu'elle vient de prouver. Le script de démonstration mesure 5 min 10 s et garde 50 s de marge : les 6 minutes les contiennent.
 
 | N° | Titre de la diapositive | Durée | Cumul (fin) |
 | --- | --- | --- | --- |
-| 1 | Collector a besoin d'un contrôle automatique des annonces | 1:00 | 1:00 |
-| 2 | Une architecture cible complète, un POC réduit à l'essentiel | 0:45 | 1:45 |
-| 3 | Les deux services ne s'appellent jamais directement : ils échangent par événements | 1:00 | 2:45 |
-| 4 | La sécurité et l'orchestration sont dans le POC dès le départ | 1:00 | 3:45 |
-| 5 | Six protocoles, chacun finit par une décision | 1:00 | 4:45 |
-| 6 | Publier, contrôler, notifier : la fonctionnalité répond au besoin | 0:45 | 5:30 |
-| 7 | Le pipeline réel est conforme au schéma et bloque sur les défauts | 1:15 | 6:45 |
-| D | **Démonstration en direct** (pipeline, parcours métier, pic de charge) | 6:00 | 12:45 |
-| 8 | Montée en charge et disponibilité sont démontrées, sur un cluster local | 0:45 | 13:30 |
-| 9 | Passer au cloud change le cluster, pas l'application | 1:00 | 14:30 |
-| 10 | Cinq indicateurs mesurés, aucun hors seuil, la dette est chiffrée | 1:00 | 15:30 |
-| 11 | Dix types de tests formalisés, neuf appliqués avec résultats, tous verts | 1:00 | 16:30 |
-| 12 | La sécurité est intégrée à chaque étape : dix-sept bonnes pratiques prouvées, des limites assumées | 0:45 | 17:15 |
-| 13 | Le plan de remédiation priorise 58 actions sur tout le système d'information | 1:00 | 18:15 |
-| 14 | Une formation de 28 heures et trois recrutements envisagés couvrent les écarts critiques | 1:00 | 19:15 |
-| 15 | Des limites connues, une suite claire, dix critères couverts | 0:45 | 20:00 |
+| 1 | Collector a besoin d'un contrôle automatique des annonces | 0:45 | 0:45 |
+| 2 | Une architecture cible complète, un POC réduit à l'essentiel | 0:45 | 1:30 |
+| 3 | Les deux services ne s'appellent jamais directement : ils échangent par événements | 1:00 | 2:30 |
+| 4 | La sécurité et l'orchestration sont dans le POC dès le départ | 1:00 | 3:30 |
+| 5 | Six protocoles, chacun finit par une décision | 1:00 | 4:30 |
+| 6 | Publier, contrôler, notifier : la fonctionnalité répond au besoin | 0:45 | 5:15 |
+| 7 | Le pipeline réel est conforme au schéma et bloque sur les défauts | 1:15 | 6:30 |
+| D | **Démonstration en direct** (pipeline, parcours métier, pic de charge) | 6:00 | 12:30 |
+| 8 | Montée en charge et disponibilité sont démontrées, sur un cluster local | 0:45 | 13:15 |
+| 9 | Passer au cloud change le cluster, pas l'application | 1:00 | 14:15 |
+| 10 | Cinq indicateurs mesurés, aucun hors seuil, la dette est chiffrée | 0:45 | 15:00 |
+| 11 | Dix types de tests formalisés, neuf appliqués avec résultats, tous verts | 0:45 | 15:45 |
+| 12 | La sécurité est intégrée à chaque étape : dix-sept bonnes pratiques prouvées, des limites assumées | 0:45 | 16:30 |
+| 13 | Le plan de remédiation priorise 58 actions sur tout le système d'information | 1:00 | 17:30 |
+| 14 | Une formation de 28 heures et trois recrutements envisagés couvrent les écarts critiques | 0:45 | 18:15 |
+| 15 | L'IA a réalisé, j'ai cadré et décidé, des contrôles bloquants ont vérifié | 1:00 | 19:15 |
+| 16 | Des limites connues, une suite claire, dix critères couverts | 0:45 | 20:00 |
 
-Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstration à 6:00 = 20:00 (le script contrôle la somme de la colonne « Durée »).
+Vérification : 6 diapositives à 1:00, 9 à 0:45, 1 à 1:15, et la démonstration à 6:00 = 20:00 (le script contrôle la somme de la colonne « Durée »).
 
-**Si le temps manque pendant l'exposé** (dans l'ordre) : abréger la diapositive 12 (deux phrases), puis la 2 (une phrase), puis la 15 (limites en une phrase). Ne jamais rogner la démonstration ni les diapositives 7, 8, 9 et 13.
+**Si le temps manque pendant l'exposé** (dans l'ordre) : abréger la diapositive 12 (deux phrases), puis la 2 (une phrase), puis la 16 (limites en une phrase). Ne jamais rogner la démonstration ni les diapositives 7, 8, 9 et 13.
 
-**Les notes orales font de 100 à 160 mots, soit 45 à 80 s de parole** au rythme d'environ 130 mots par minute (le script de vérification contrôle cette fourchette). Le brief demandait 60 à 90 s, mais 15 diapositives en 14 minutes donnent 56 s en moyenne. Les chiffres sont arrondis à l'oral et exacts dans les tableaux « Chiffres et sources », que le script recoupe avec leurs sources, diapositive par diapositive. **Les chiffres écrits dans les notes orales ne sont pas contrôlés automatiquement** : ils reprennent ceux du tableau de la même diapositive, à relire à la main si une note change.
+**Les notes orales font de 100 à 160 mots, soit 45 à 80 s de parole** au rythme d'environ 130 mots par minute (le script de vérification contrôle cette fourchette). Le brief demandait 60 à 90 s, mais 16 diapositives en 14 minutes donnent 53 s en moyenne. Les chiffres sont arrondis à l'oral et exacts dans les tableaux « Chiffres et sources », que le script recoupe avec leurs sources, diapositive par diapositive. **Les chiffres écrits dans les notes orales ne sont pas contrôlés automatiquement** : ils reprennent ceux du tableau de la même diapositive, à relire à la main si une note change.
 
 ### Ordre de l'exposé et les 3 phases des consignes
 
 | Phase des consignes | Diapositives |
 | --- | --- |
-| 1. Structuration du processus (indicateurs, DevSecOps, CI/CD, tests, compétences) | 7, 10, 11, 12, 14 |
+| 1. Structuration du processus (indicateurs, DevSecOps, CI/CD, tests, compétences) | 7, 10, 11, 12, 14, 15 |
 | 2. Développement et déploiement (exigences, architecture, expérimentations, POC, observabilité, montée en charge) | 1 à 6, démonstration, 8, 9 |
-| 3. Plan de remédiation (analyse de sécurité et recommandations) | 12, 13, 15 |
+| 3. Plan de remédiation (analyse de sécurité et recommandations) | 12, 13, 16 |
 
 ## Correspondance diapositive et critère
 
@@ -60,8 +61,8 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 | 6. Indicateurs qualité | 10 | Tableau des 5 indicateurs avec dette et axes |
 | 7. Tests | 11 | Pyramide des tests et résultats par type |
 | 8. Sécurité | 12, 13, annexes A2 et A4 | Cycle DevSecOps, synthèse du plan de 58 actions |
-| 9. Compétences | 14 | Écarts, formation de 28 heures, trois profils |
-| 10. Présentation | 15 et l'ensemble (un message par diapositive, démonstration préparée) | Démonstration minutée, schémas lisibles |
+| 9. Compétences | 14, 15 | Écarts, formation de 28 heures, trois profils ; organisation avec les agents d'IA |
+| 10. Présentation | 16 et l'ensemble (un message par diapositive, démonstration préparée) | Démonstration minutée, schémas lisibles |
 
 ## Visuels : existants et à dessiner
 
@@ -90,7 +91,7 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 
 ### Diapositive 1 — Collector a besoin d'un contrôle automatique des annonces
 
-**Minutes** : 1:00, cumul 1:00.
+**Minutes** : 0:45, cumul 0:45.
 
 **Message clé** : Collector vend entre particuliers et prend 5 % de commission, donc il faut empêcher les ventes hors plateforme dès la publication, et le POC prouve cette chaîne.
 
@@ -112,13 +113,13 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 
 **Critères** : 3 (besoin), 10 (message unique).
 
-**Notes orales** : « Bonjour. Collector est une start-up qui lance une application de vente d'objets de collection entre particuliers : baskets en édition limitée, figurines, cassettes. Elle gagne 5 % sur chaque vente. Cela crée un risque : si un vendeur donne son numéro de téléphone, l'acheteur et lui peuvent conclure hors du site, et Collector perd sa commission. Le besoin métier est donc double. Un article ne doit être mis en vente qu'après un contrôle, le plus automatique possible. Et les acheteurs intéressés doivent être prévenus. Ma mission de Lead Developer, c'est de montrer, avec un prototype, qu'on peut livrer cette chaîne de façon fiable, sécurisée et mesurée. J'ai donc réalisé cinq user stories, avec dix-sept critères d'acceptation. Je vous montre d'abord comment le système est conçu. »
+**Notes orales** : « Bonjour. Collector est une start-up qui lance une application de vente d'objets de collection entre particuliers. Elle gagne 5 % sur chaque vente. Cela crée un risque : si un vendeur donne son numéro de téléphone, la vente peut se conclure hors du site, et Collector perd sa commission. Le besoin métier est donc double : contrôler chaque article avant sa mise en vente, le plus automatiquement possible, et prévenir les acheteurs intéressés. Ma mission de Lead Developer, c'est de montrer, avec un prototype, qu'on peut livrer cette chaîne de façon fiable, sécurisée et mesurée. J'ai retenu cinq user stories, avec dix-sept critères d'acceptation. »
 
 **Transition** : « Pour tenir ce besoin, j'ai conçu une architecture cible, puis un POC volontairement plus petit. »
 
 ### Diapositive 2 — Une architecture cible complète, un POC réduit à l'essentiel
 
-**Minutes** : 0:45, cumul 1:45.
+**Minutes** : 0:45, cumul 1:30.
 
 **Message clé** : le POC n'implémente que la tranche qui démontre chaque point évalué, et chaque élément retiré est un risque connu, suivi dans le plan de remédiation.
 
@@ -147,7 +148,7 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 
 ### Diapositive 3 — Les deux services ne s'appellent jamais directement : ils échangent par événements
 
-**Minutes** : 1:00, cumul 2:45.
+**Minutes** : 1:00, cumul 2:30.
 
 **Message clé** : le catalogue et les notifications sont deux services indépendants reliés par RabbitMQ, ce qui permet d'ajouter un service sans toucher aux autres.
 
@@ -170,7 +171,7 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 
 ### Diapositive 4 — La sécurité et l'orchestration sont dans le POC dès le départ
 
-**Minutes** : 1:00, cumul 3:45.
+**Minutes** : 1:00, cumul 3:30.
 
 **Message clé** : le POC valide la sécurité (HTTPS en entrée, identité, autorisation) et l'orchestration (Kubernetes, Helm, autoscaling) sur un vrai cluster à trois nœuds, et dit ce qui n'est pas chiffré.
 
@@ -202,7 +203,7 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 
 ### Diapositive 5 — Six protocoles, chacun finit par une décision
 
-**Minutes** : 1:00, cumul 4:45.
+**Minutes** : 1:00, cumul 4:30.
 
 **Message clé** : chaque technologie critique a été testée sur un cluster jetable, avec un protocole rejouable par script : interactions, mesures, difficultés, limites et décision.
 
@@ -238,7 +239,7 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 
 ### Diapositive 6 — Publier, contrôler, notifier : la fonctionnalité répond au besoin
 
-**Minutes** : 0:45, cumul 5:30.
+**Minutes** : 0:45, cumul 5:15.
 
 **Message clé** : cinq user stories couvrent la chaîne ; un article conforme est publié, un article avec un téléphone est rejeté avec son motif, l'acheteur intéressé est notifié, et les 17 critères d'acceptation passent.
 
@@ -266,7 +267,7 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 
 ### Diapositive 7 — Le pipeline réel est conforme au schéma et bloque sur les défauts
 
-**Minutes** : 1:15, cumul 6:45.
+**Minutes** : 1:15, cumul 6:30.
 
 **Message clé** : le pipeline GitHub Actions suit le schéma, la preuve est écrite ligne par ligne, il bloque la livraison sur un défaut de qualité ou de sécurité et chaque image est traçable jusqu'au commit.
 
@@ -292,7 +293,7 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 
 ### Démonstration en direct (6 minutes)
 
-**Minutes** : 6:00, de 6:45 à 12:45.
+**Minutes** : 6:00, de 6:30 à 12:30.
 
 **Message clé** : tout ce qui vient d'être décrit fonctionne en direct sur le cluster, de la livraison à la montée en charge.
 
@@ -320,7 +321,7 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 
 ### Diapositive 8 — Montée en charge et disponibilité sont démontrées, sur un cluster local
 
-**Minutes** : 0:45, cumul 13:30.
+**Minutes** : 0:45, cumul 13:15.
 
 **Message clé** : sous un pic de 200 utilisateurs (protocole 5, deux exécutions) l'HPA passe de 2 à 5 pods en une minute sans erreur, et un pod supprimé en pleine charge est remplacé en 5 à 6 secondes sans requête perdue ; ces mesures viennent d'un cluster Kubernetes local.
 
@@ -352,7 +353,7 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 
 ### Diapositive 9 — Passer au cloud change le cluster, pas l'application
 
-**Minutes** : 1:00, cumul 14:30.
+**Minutes** : 1:00, cumul 14:15.
 
 **Message clé** : le code, les images et le chart ne changent pas ; il faut fournir un cluster managé, une entrée HTTPS, des disques, des secrets et trois paramètres. Le fournisseur importe peu, Azure sert d'exemple.
 
@@ -383,7 +384,7 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 
 ### Diapositive 10 — Cinq indicateurs mesurés, aucun hors seuil, la dette est chiffrée
 
-**Minutes** : 1:00, cumul 15:30.
+**Minutes** : 0:45, cumul 15:00.
 
 **Message clé** : cinq indicateurs rattachés à l'ISO 25010 sont mesurés sur le même code des services, tous dans le seuil, et la dette qu'ils révèlent est chiffrée avec une action pour chaque point.
 
@@ -412,13 +413,13 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 
 **Critères** : 6 (indicateurs mesurés et axes d'amélioration), 7 (tests qui alimentent I1 et I5).
 
-**Notes orales** : « Le contexte demande de maîtriser la qualité dans le temps. J'ai retenu cinq indicateurs rattachés à la norme ISO 25010, chacun avec un seuil et un outil, mesurés sur le même code des services. La couverture des tests dépasse quatre-vingt-dix-sept pour cent, pour un seuil à quatre-vingts. SonarCloud mesure zéro minute de dette. Sous cinquante utilisateurs, quatre-vingt-quinze pour cent des lectures répondent en moins de vingt-deux millisecondes, pour un seuil de trois cents. Mais mesurer, c'est aussi trouver de la dette que les seuils ne voient pas : cinq cent trente et une lignes recopiées entre les deux services, un plafond de frais de port absent des règles métier, quinze erreurs de typage dans les tests. Chacune a son action dans le relevé. »
+**Notes orales** : « J'ai retenu cinq indicateurs rattachés à la norme ISO 25010, chacun avec un seuil et un outil. La couverture des tests dépasse quatre-vingt-dix-sept pour cent, pour un seuil à quatre-vingts. SonarCloud mesure zéro minute de dette. Sous cinquante utilisateurs, quatre-vingt-quinze pour cent des lectures répondent en moins de vingt-deux millisecondes, pour un seuil de trois cents. Mais mesurer, c'est aussi trouver de la dette que les seuils ne voient pas : cinq cent trente et une lignes recopiées entre les deux services, un plafond de frais de port absent des règles métier, quinze erreurs de typage dans les tests. Chacune a son action dans le relevé. »
 
 **Transition** : « Ces indicateurs reposent sur un processus de test formalisé. »
 
 ### Diapositive 11 — Dix types de tests formalisés, neuf appliqués avec résultats, tous verts
 
-**Minutes** : 1:00, cumul 16:30.
+**Minutes** : 0:45, cumul 15:45.
 
 **Message clé** : le processus de test est formalisé (dix types, avec outil, moment, responsable et sortie attendue) et neuf types sont appliqués au POC avec leurs résultats, tous verts ; le dixième, la non-régression, est le rejeu de toute la suite.
 
@@ -444,13 +445,13 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 
 **Critères** : 7 (processus formalisé, deux types ou plus appliqués), 6 (tests qui alimentent I1, I3 et I5).
 
-**Notes orales** : « Le processus de test est écrit : dix types, et pour chacun l'outil, l'endroit dans le dépôt, le moment d'exécution, le responsable et le critère de succès. Neuf sont appliqués avec des résultats ; le dixième, la non-régression, consiste à rejouer toute la suite à chaque push. La pyramide va de nombreux tests rapides en bas à peu de tests lents en haut. En bas, les tests unitaires, d'intégration et d'API avec pytest : deux cent quatre-vingt-neuf pour le catalogue, deux cent trois pour les notifications, avec de vrais PostgreSQL et RabbitMQ jetables. Au milieu, les dix-sept tests d'acceptation, un par critère, dans le pipeline. Côté front, soixante-deux tests de composants et six parcours dans un vrai navigateur. Enfin la charge et la disponibilité avec Locust, et la sécurité : SAST avec Sonar, SCA avec Trivy, audit dynamique avec ZAP. Playwright et Locust tournent à la demande, jamais à chaque push. Tout passe. »
+**Notes orales** : « Le processus de test est écrit : dix types, et pour chacun l'outil, le moment, le responsable et le critère de succès. Neuf sont appliqués avec des résultats ; le dixième, la non-régression, rejoue toute la suite à chaque push. En bas de la pyramide, près de cinq cents tests unitaires, d'intégration et d'API avec pytest, sur de vrais PostgreSQL et RabbitMQ jetables. Au milieu, dix-sept tests d'acceptation, un par critère, dans le pipeline. Côté front, deux cent vingt et un tests de composants et neuf tests dans un vrai navigateur. Enfin la charge avec Locust, et la sécurité avec Sonar, Trivy et ZAP. Playwright et Locust tournent à la demande. Tout passe. »
 
 **Transition** : « Parlons maintenant de sécurité, à chaque étape du cycle de développement. »
 
 ### Diapositive 12 — La sécurité est intégrée à chaque étape : dix-sept bonnes pratiques prouvées, des limites assumées
 
-**Minutes** : 0:45, cumul 17:15.
+**Minutes** : 0:45, cumul 16:30.
 
 **Message clé** : la démarche DevSecOps place un contrôle de sécurité à chaque étape, le POC applique dix-sept bonnes pratiques avec une preuve rejouable, et les écarts restants sont nommés.
 
@@ -481,7 +482,7 @@ Vérification : 9 diapositives à 1:00, 5 à 0:45, 1 à 1:15, et la démonstrati
 
 ### Diapositive 13 — Le plan de remédiation priorise 58 actions sur tout le système d'information
 
-**Minutes** : 1:00, cumul 18:15.
+**Minutes** : 1:00, cumul 17:30.
 
 **Message clé** : 62 risques ont été notés sur le POC, la plateforme cible et le système existant, et 58 actions datées les réduisent en commençant par les 7 critiques.
 
@@ -514,7 +515,7 @@ Deux résultats attendus à 12 mois, en grands nombres : criticité cumulée de 
 
 ### Diapositive 14 — Une formation de 28 heures et trois recrutements envisagés couvrent les écarts critiques
 
-**Minutes** : 1:00, cumul 19:15.
+**Minutes** : 0:45, cumul 18:15.
 
 **Message clé** : les compétences sont cartographiées, les écarts critiques sont identifiés, chacun reçoit une réponse adaptée (formation, recrutement envisagé ou appui externe) et une formation est détaillée.
 
@@ -539,11 +540,44 @@ Deux résultats attendus à 12 mois, en grands nombres : criticité cumulée de 
 
 **Critères** : 9 (matrice, expertises à acquérir, action de formation).
 
-**Notes orales** : « J'ai cartographié vingt-six compétences, avec le niveau de chaque membre de l'équipe : le Lead Developer et deux développeurs. Les écarts les plus critiques sont Kubernetes et Helm, l'exploitation de production, la sécurité, l'accessibilité et les tests de charge. Je n'ai pas inventé un profil qui sait tout : trois recrutements envisagés, un DevOps, un QA automaticien et un designer UX avec accessibilité, plus de l'appui externe pour le test d'intrusion et la conformité. Les profils des deux développeurs sont des hypothèses, signalées comme telles. L'action de formation porte sur Kubernetes et Helm, parce que le Lead Developer doit pouvoir défendre et exploiter le cluster, même une fois le DevOps arrivé : vingt-huit heures, six modules, six semaines, avec des exercices sur le dépôt réel et une évaluation. »
+**Notes orales** : « J'ai cartographié vingt-six compétences, avec le niveau de chaque membre de l'équipe ; les profils des deux développeurs sont des hypothèses, signalées comme telles. Les écarts les plus critiques sont Kubernetes et Helm, l'exploitation de production, la sécurité, l'accessibilité et les tests de charge. J'ai évité le profil qui sait tout : trois recrutements envisagés, un DevOps, un QA automaticien et un designer UX, plus un appui externe pour le test d'intrusion et la conformité. L'action de formation porte sur Kubernetes et Helm, parce que le Lead Developer doit pouvoir défendre et exploiter le cluster : vingt-huit heures, six modules, six semaines, avec des exercices sur le dépôt réel et une évaluation. »
+
+**Transition** : « Dans ce projet, une partie de l'équipe, c'étaient des agents d'IA. »
+
+### Diapositive 15 — L'IA a réalisé, j'ai cadré et décidé, des contrôles bloquants ont vérifié
+
+**Minutes** : 1:00, cumul 19:15.
+
+**Message clé** : l'IA a produit l'essentiel du code et de la documentation ; le travail du Lead Developer a été de cadrer, de décider et d'imposer des contrôles.
+
+**Contenu** (tableau de 4 lignes) :
+
+| Qui | Rôle |
+| --- | --- |
+| **Moi, Lead Developer** | Périmètre, choix structurants, actions sensibles |
+| **Agent chef** (Claude Opus) | Découpe, délègue, arbitre, fusionne, tient le suivi |
+| **Agent développeur** (Claude Sonnet) | Réalise une tâche sur sa branche, avec ses tests |
+| **Agent auditeur** (Claude Haiku) | Contrôle la branche avant fusion, a pour consigne de ne rien modifier |
+
+Sous le tableau, trois encadrés : « Ma décision » (opérateurs Kubernetes abandonnés, 10 s au lieu de 54 s), « Un audit utile » (rapport de test retiré d'un dépôt public), « La limite » (l'auditeur est aussi une IA : tests et scans bloquent la livraison).
+
+**Visuel** : tableau et encadrés à dessiner. En réserve, pour montrer une preuve : une [fiche de tâche](../suivi/taches/P13-01.md) et le [journal des décisions](../suivi/journal-decisions.md).
+
+**Chiffres et sources** :
+
+| Chiffre | Source |
+| --- | --- |
+| RabbitMQ de nouveau prêt en 10 s au lieu de 54 s sans opérateur | [ADR 0008](../02-architecture/adr/0008-infrastructure-images-officielles.md) |
+| Abandon des opérateurs décidé le 03/11/2026 | [journal des décisions](../suivi/journal-decisions.md) |
+| Traces de test avec la valeur des champs, retirées après l'audit du 29/11/2026 | [fiche P13-01](../suivi/taches/P13-01.md) |
+
+**Critères** : 9 (organisation et répartition des rôles), 10 (transparence sur la méthode).
+
+**Notes orales** : « J'ai utilisé l'IA, et je veux vous dire comment. Elle a produit l'essentiel du code et de la documentation. Un agent chef découpe le travail et fusionne, un agent développeur réalise chaque tâche sur sa branche, un agent auditeur la contrôle, avec pour consigne de ne rien modifier. Moi, je fixe le périmètre et je tranche les choix structurants. Un exemple : j'ai demandé si les opérateurs Kubernetes étaient vraiment la solution la plus simple. Nous les avons abandonnés, et RabbitMQ revient en dix secondes au lieu de cinquante-quatre. Autre exemple : un audit a bloqué un rapport de test qui aurait exposé les valeurs saisies, dans un dépôt public. La limite : l'auditeur est aussi une IA. C'est pourquoi les tests et les scans bloquent la livraison, quel que soit son avis. Comprendre et défendre ces choix reste mon travail. »
 
 **Transition** : « Il reste à dire honnêtement ce que le POC ne fait pas encore. »
 
-### Diapositive 15 — Des limites connues, une suite claire, dix critères couverts
+### Diapositive 16 — Des limites connues, une suite claire, dix critères couverts
 
 **Minutes** : 0:45, cumul 20:00.
 

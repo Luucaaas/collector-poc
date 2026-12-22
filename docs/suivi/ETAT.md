@@ -105,6 +105,8 @@ Plus de tâche ouverte pour les agents : restent les actions de Lucas (fin de l'
 
 ## Dernière mise à jour
 
+22/12/2026 16:14 — Utilisation de l'IA ajoutée à la soutenance (demande de l'intervenant) : diapositive 15 (`support.md` et diaporama), Q71 ; diapositives 1, 10, 11 et 14 ramenées à 0:45, total toujours 20:00 ; notes de la diapositive 11 mises aux chiffres actuels (221 tests Vitest, 9 Playwright) ; Q63 et Q64 corrigées. 16 diapositives, 71 questions.
+
 22/12/2026 14:36 — `questions.md` : Q20 appuyée sur les consignes (orchestrateur ou cloud, Minikube cité), Q70 ajoutée (photos par adresse web), Q69 corrigée (scan de nuit prouvé). 70 questions.
 
 22/12/2026 14:32 — Cluster local mis à jour en `sha-7805c54` (images corrigées) : `smoke.sh` 25/25, Playwright 9/9. Diaporama et `support.md` : nouvelle diapositive 9 « Passer au cloud change le cluster, pas l'application » (Azure en exemple), 15 diapositives, toujours 20 min (15 s retirées aux diapositives 2, 8, 10 et 15). Le catalogue local contient les données des tests Playwright : le cluster reste à reconstruire la veille.

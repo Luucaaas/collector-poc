@@ -85,6 +85,7 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 | [Q68. Et si le déploiement échoue pendant la démonstration ?](#q68-et-si-le-déploiement-échoue-pendant-la-démonstration-) | Thème — Si la démonstration échoue |
 | [Q69. Pourquoi des workflows manuels ? Pourquoi pas Playwright à chaque push ?](#q69-pourquoi-des-workflows-manuels--pourquoi-pas-playwright-à-chaque-push-) | Thème — Workflows à la demande |
 | [Q70. Pourquoi le catalogue n'affiche-t-il pas les photos des articles ?](#q70-pourquoi-le-catalogue-naffiche-t-il-pas-les-photos-des-articles-) | Thème — Périmètre fonctionnel |
+| [Q71. Si l'IA a écrit le code, quel a été votre rôle, et comment savez-vous qu'il est bon ?](#q71-si-lia-a-écrit-le-code-quel-a-été-votre-rôle-et-comment-savez-vous-quil-est-bon-) | Thème — Utilisation de l'IA |
 
 
 ## Critère 1 — Fiabilité du protocole d'expérimentation
@@ -861,7 +862,7 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 
 **Critères** : 9, 10.
 
-**À dire.** Je supervise la conception, la qualité et la livraison. Concrètement : je décide l'architecture (ADR), je suis seul à fusionner sur `main`, après audit de la branche de la tâche ; j'exécute la validation d'acceptation, la charge et l'analyse de sécurité, dont je suis référent ; je tiens le plan de remédiation. Le Product Owner est l'un des deux dirigeants, anciens chefs de projet IT : aucun recrutement n'a été nécessaire pour ce rôle.
+**À dire.** Je supervise la conception, la qualité et la livraison. Concrètement : je fixe le périmètre, je tranche les choix structurants (ADR) et je réponds de la qualité et du plan de remédiation. Pour ce POC, j'ai délégué la réalisation, les audits et les fusions à des agents d'IA, avec des règles écrites (Q71). Dans l'équipe de Collector, le RACI me donne la validation d'acceptation, la charge et l'analyse de sécurité. Le Product Owner est l'un des deux dirigeants, anciens chefs de projet IT : aucun recrutement n'a été nécessaire pour ce rôle.
 
 **Chiffres.** Aucun.
 
@@ -879,7 +880,7 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 
 **À montrer.** [RACI](../01-qualite/processus-test.md#raci) ; [matrice, hypothèses sur l'équipe](../05-competences/matrice.md#2-hypothèses-sur-léquipe).
 
-**Limite à reconnaître.** Les profils des développeurs sont des hypothèses (Q46).
+**Limite à reconnaître.** Les profils des développeurs sont des hypothèses (Q46). C'est l'organisation prévue pour l'équipe de Collector : dans le POC, le développement et l'audit ont été confiés à des agents d'IA (Q71).
 
 ## Thème — Si la démonstration échoue
 
@@ -958,3 +959,17 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 **À montrer.** [Exigences](../03-backlog/exigences.md), EF-03 (« POC partiel ») ; [architecture cible](../02-architecture/architecture-cible.md), service media.
 
 **Limite à reconnaître.** Une adresse externe n'est ni vérifiée ni affichée : le POC ne contrôle pas l'image, ni un numéro de téléphone écrit dedans (L15).
+
+## Thème — Utilisation de l'IA
+
+### Q71. Si l'IA a écrit le code, quel a été votre rôle, et comment savez-vous qu'il est bon ?
+
+**Critères** : 9, 7, 10.
+
+**À dire.** L'IA a produit l'essentiel du code et de la documentation. Mon rôle a été de fixer le périmètre, de trancher les choix structurants et d'imposer des règles : une fiche et une branche par tâche, un audit avant fusion, aucun secret montré aux agents. Je ne me fie pas à la parole de l'IA : les tests, SonarCloud et Trivy bloquent la livraison, et les mesures se rejouent par script. L'IA se trompe : un audit a relevé que mes notes orales promettaient ce que le POC ne fait pas.
+
+**Chiffres.** Ma question sur les opérateurs Kubernetes a conduit à les abandonner : RabbitMQ de nouveau prêt en 10 s au lieu de 54 s ([ADR 0008](../02-architecture/adr/0008-infrastructure-images-officielles.md)).
+
+**À montrer.** Diapositive 15 ; [journal des décisions](../suivi/journal-decisions.md) ; [fiche P13-01](../suivi/taches/P13-01.md) (audit qui bloque une exposition de données) ; [fiche P10-03](../suivi/taches/P10-03.md) (notes orales corrigées).
+
+**Limite à reconnaître.** L'auditeur est aussi une IA et peut avoir les mêmes angles morts ; les tests ont eux aussi été écrits avec l'IA. Dire franchement ce qui a été relu en détail et ce qui ne l'a pas été.

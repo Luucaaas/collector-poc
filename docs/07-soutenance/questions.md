@@ -84,6 +84,7 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 | [Q67. Et si le pic n'atteint pas 5 réplicas, ou si une requête échoue pendant la suppression du pod ?](#q67-et-si-le-pic-natteint-pas-5-réplicas-ou-si-une-requête-échoue-pendant-la-suppression-du-pod-) | Thème — Si la démonstration échoue |
 | [Q68. Et si le déploiement échoue pendant la démonstration ?](#q68-et-si-le-déploiement-échoue-pendant-la-démonstration-) | Thème — Si la démonstration échoue |
 | [Q69. Pourquoi des workflows manuels ? Pourquoi pas Playwright à chaque push ?](#q69-pourquoi-des-workflows-manuels--pourquoi-pas-playwright-à-chaque-push-) | Thème — Workflows à la demande |
+| [Q70. Pourquoi le catalogue n'affiche-t-il pas les photos des articles ?](#q70-pourquoi-le-catalogue-naffiche-t-il-pas-les-photos-des-articles-) | Thème — Périmètre fonctionnel |
 
 
 ## Critère 1 — Fiabilité du protocole d'expérimentation
@@ -328,13 +329,13 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 
 **Critères** : 5.
 
-**À dire.** Au sens strict, non : son plan de contrôle tourne sur mon poste. C'est pourquoi j'ai aussi déployé le POC sur Azure AKS, où le plan de contrôle est géré par le fournisseur, avec le même chart et les mêmes images : tous les contrôles réussis, puis tout supprimé, pour 8 centimes. k3d reste la référence, gratuite et hors ligne. Deux réserves : je n'ai pas rejoué la montée en charge sur AKS, et les bases, le broker et Keycloak restent dans le cluster.
+**À dire.** k3d est un vrai cluster Kubernetes, avec trois nœuds : l'orchestrateur place les pods, les répare et les multiplie, rien ne tourne directement sur mon poste. Les consignes demandent un déploiement par un orchestrateur ou un fournisseur cloud, et citent Minikube, un Kubernetes local comparable. Au sens strict du cloud, ce n'est pas un service managé, car le plan de contrôle tourne sur ma machine. J'ai donc aussi déployé une fois le même chart et les mêmes images sur Azure AKS : tous les contrôles réussis, pour 8 centimes. La montée en charge, elle, n'est mesurée que sur k3d.
 
 **Chiffres.** Un seul cycle, le 06/12/2026 : `up` en 549 s, `smoke.sh` 25 sur 25, Playwright 9 sur 9, `down` en 503 s, 0,0816 € ([protocole 6](../04-experimentations/06-aks/protocole.md)).
 
-**À montrer.** [Protocole 6](../04-experimentations/06-aks/protocole.md), sections 5 et 7 ; [ADR 0009](../02-architecture/adr/0009-aks-ephemere.md).
+**À montrer.** Consignes de l'évaluation, page 3 (« un orchestrateur ou un fournisseur cloud ») et page 4 (Minikube, cité parmi les technologies à expérimenter) ; diapositive 9 ; [protocole 6](../04-experimentations/06-aks/protocole.md), sections 5 et 7 ; [ADR 0009](../02-architecture/adr/0009-aks-ephemere.md).
 
-**Limite à reconnaître.** HPA et suppression d'un pod sous charge mesurés sur k3d seulement ; certificat mkcert reconnu par mon seul poste ; accord de l'intervenant sur le critère 5 non obtenu. Migration de production vers un Kubernetes managé européen : PA-51.
+**Limite à reconnaître.** La grille parle d'« environnement managé » sans le définir : les consignes appuient la réponse, elles ne la garantissent pas. HPA et suppression d'un pod sous charge mesurés sur k3d seulement ; PostgreSQL, RabbitMQ et Keycloak dans le cluster ; certificat mkcert reconnu par mon seul poste ; accord de l'intervenant sur le critère 5 non obtenu. Migration de production vers un Kubernetes managé européen : PA-51.
 
 ### Q21. Comment fonctionne l'HPA, et pourquoi redescend-il lentement ?
 
@@ -942,4 +943,18 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 
 **À montrer.** [Contrat des workflows à la demande](../01-qualite/cicd.md#workflows-à-la-demande-et-planifié-phase-13) ; [schéma d'ensemble](../01-qualite/img/pipeline-cicd.svg) ; [PA-21 et PA-33 réalisées en partie](../06-securite/plan-remediation.md#73-actions-du-plan-réalisées-en-partie-dans-le-poc-phase-13).
 
-**Limite à reconnaître.** Une régression visible seulement en bout en bout n'est détectée qu'au lancement du workflow, pas à la fusion. La pile compose n'a ni TLS ni Middleware Traefik : les alertes ZAP « HTTP Only Site », `nosniff` et CORP y sont des artefacts de la pile, absents du cluster. Le déclencheur planifié n'est pas encore prouvé (seul un lancement manuel l'est) et le critère de 14 jours verts de PA-21 n'est pas atteint. Les artefacts n'ont ni trace ni rapport HTML Playwright, car le dépôt est public.
+**Limite à reconnaître.** Une régression visible seulement en bout en bout n'est détectée qu'au lancement du workflow, pas à la fusion. La pile compose n'a ni TLS ni Middleware Traefik : les alertes ZAP « HTTP Only Site », `nosniff` et CORP y sont des artefacts de la pile, absents du cluster. Le scan de nuit détecte, mais les images ne sont reconstruites qu'à un push ; le critère de 14 jours verts de PA-21 n'est pas atteint. Les artefacts n'ont ni trace ni rapport HTML Playwright, car le dépôt est public.
+
+## Thème — Périmètre fonctionnel
+
+### Q70. Pourquoi le catalogue n'affiche-t-il pas les photos des articles ?
+
+**Critères** : 3, 2.
+
+**À dire.** Le contexte demande des photos pour chaque article, et le POC applique la règle : sans photo, l'API refuse l'article. Mais il enregistre seulement l'adresse web de la photo, il ne reçoit pas le fichier, et le catalogue affiche une illustration générée. C'est un choix de périmètre : la fonctionnalité que je démontre est le contrôle automatique et la notification. Accepter des fichiers demande un stockage objet, un contrôle du type et de la taille et une analyse antivirus. C'est le rôle du service media de l'architecture cible.
+
+**Chiffres.** De 1 à 10 adresses `https` par article (RM-01, [exigences](../03-backlog/exigences.md)).
+
+**À montrer.** [Exigences](../03-backlog/exigences.md), EF-03 (« POC partiel ») ; [architecture cible](../02-architecture/architecture-cible.md), service media.
+
+**Limite à reconnaître.** Une adresse externe n'est ni vérifiée ni affichée : le POC ne contrôle pas l'image, ni un numéro de téléphone écrit dedans (L15).

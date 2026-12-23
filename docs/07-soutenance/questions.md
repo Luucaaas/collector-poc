@@ -9,7 +9,7 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 1. **Répondre d'abord, nuancer ensuite.** Une phrase qui répond (« Non, ce n'est pas un environnement managé au sens strict »), puis le pourquoi, puis le chiffre.
 2. **Une limite dite par soi-même vaut mieux qu'une limite trouvée par le jury.** Chaque limite ci-dessous a un numéro (L1 à L25 dans l'[architecture du POC](../02-architecture/architecture-poc.md#8-limites-assumées-du-poc)) et, presque toujours, une action du [plan de remédiation](../06-securite/plan-remediation.md) (PA-01 à PA-58).
 3. **« Je ne l'ai pas mesuré » est une réponse acceptable** quand c'est vrai, à condition de dire ce qui est mesuré et ce qui ne l'est pas.
-4. **Montrer le document, pas le chercher.** Les liens « À montrer » pointent vers le bon fichier ; le [support](support.md) a six annexes (A1 à A6) prévues pour les questions.
+4. **Montrer le document, pas le chercher.** Les liens « À montrer » pointent vers le bon fichier ; le [support](support.md) a sept annexes (A1 à A7) prévues pour les questions.
 
 ## Index des questions
 
@@ -86,6 +86,8 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 | [Q69. Pourquoi des workflows manuels ? Pourquoi pas Playwright à chaque push ?](#q69-pourquoi-des-workflows-manuels--pourquoi-pas-playwright-à-chaque-push-) | Thème — Workflows à la demande |
 | [Q70. Pourquoi le catalogue n'affiche-t-il pas les photos des articles ?](#q70-pourquoi-le-catalogue-naffiche-t-il-pas-les-photos-des-articles-) | Thème — Périmètre fonctionnel |
 | [Q71. Si l'IA a écrit le code, quel a été votre rôle, et comment savez-vous qu'il est bon ?](#q71-si-lia-a-écrit-le-code-quel-a-été-votre-rôle-et-comment-savez-vous-quil-est-bon-) | Thème — Utilisation de l'IA |
+| [Q72. Combien d'agents ont travaillé en parallèle, et comment avez-vous géré les branches et les pull requests ?](#q72-combien-dagents-ont-travaillé-en-parallèle-et-comment-avez-vous-géré-les-branches-et-les-pull-requests-) | Thème — Utilisation de l'IA |
+| [Q73. Que se passe-t-il quand un agent est coupé en plein travail ?](#q73-que-se-passe-t-il-quand-un-agent-est-coupé-en-plein-travail-) | Thème — Utilisation de l'IA |
 
 
 ## Critère 1 — Fiabilité du protocole d'expérimentation
@@ -973,3 +975,27 @@ Les chiffres viennent de fichiers du dépôt, cités en lien relatif ; `python3 
 **À montrer.** Diapositive 15 ; [journal des décisions](../suivi/journal-decisions.md) ; [fiche P13-01](../suivi/taches/P13-01.md) (audit qui bloque une exposition de données) ; [fiche P10-03](../suivi/taches/P10-03.md) (notes orales corrigées).
 
 **Limite à reconnaître.** L'auditeur est aussi une IA et peut avoir les mêmes angles morts ; les tests ont eux aussi été écrits avec l'IA. Dire franchement ce qui a été relu en détail et ce qui ne l'a pas été.
+
+### Q72. Combien d'agents ont travaillé en parallèle, et comment avez-vous géré les branches et les pull requests ?
+
+**Critères** : 4, 9.
+
+**À dire.** Le plus souvent un seul agent travaillait à la fois, et au maximum cinq développeurs en même temps, pour traduire le code en anglais : un par zone, pour qu'ils ne touchent pas les mêmes fichiers. Chaque tâche a sa branche. En parallèle, chaque agent a aussi son worktree, c'est-à-dire sa propre copie de travail du même dépôt git. L'agent chef fusionne ensuite les branches une par une dans `main`, après l'audit, et la CI contrôle le résultat. Il n'y a eu que deux pull requests, pour que SonarCloud analyse le code avant la fusion.
+
+**Chiffres.** Cinq tâches parallèles (P11-03 à P11-07) le 19/11/2026 ([fiche P11-04](../suivi/taches/P11-04.md)) ; deux pull requests, P5-04 et P5-06 ([P5-04](../suivi/taches/P5-04.md), [P5-06](../suivi/taches/P5-06.md)).
+
+**À montrer.** Annexe A7 ; [règles d'organisation](../../CLAUDE.md#organisation-multi-agents) ; [fiches de tâche](../suivi/taches/README.md).
+
+**Limite à reconnaître.** `main` est protégée par une règle écrite, pas par GitHub : les pull requests obligatoires avec vérifications requises sont au plan (PA-16). La CI complète tourne donc après la fusion locale, et bloque la publication des images, pas la fusion.
+
+### Q73. Que se passe-t-il quand un agent est coupé en plein travail ?
+
+**Critères** : 9, 10.
+
+**À dire.** L'état du travail est dans le dépôt, pas dans la mémoire de l'agent. À la reprise, on lit `ETAT.md`, puis la fiche de la tâche, puis on compare avec git : la branche, les derniers commits, les modifications non commitées. Si du code est concerné, on relance les tests. Ensuite seulement, on exécute la prochaine action notée. C'est arrivé le 19 novembre : une limite d'usage a arrêté cinq tâches en parallèle. Les cinq ont été auditées et fusionnées le lendemain.
+
+**Chiffres.** Le 19/11/2026 : une tâche terminée, quatre arrêtées avec des modifications non commitées ([état écrit à la coupure](https://github.com/Luucaaas/collector-poc/commit/7660d6b)).
+
+**À montrer.** [Procédure de reprise](../../CLAUDE.md#reprise-après-interruption) ; [`ETAT.md`](../suivi/ETAT.md) ; annexe A7.
+
+**Limite à reconnaître.** Les modifications non commitées n'existaient que sur mon poste : une panne du disque à ce moment les aurait perdues. Des commits plus fréquents, poussés sur une branche distante, réduiraient ce risque.

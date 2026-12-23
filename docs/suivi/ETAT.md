@@ -105,6 +105,8 @@ Plus de tâche ouverte pour les agents : restent les actions de Lucas (fin de l'
 
 ## Dernière mise à jour
 
+23/12/2026 08:44 — Soutenance, organisation des agents (demande de Lucas) : annexe A7, Q72 (parallélisme, branches, pull requests) et Q73 (reprise après coupure, cas du 19/11/2026), notes de la diapositive 15 complétées. 16 diapositives, 7 annexes, 73 questions, toujours 20:00.
+
 22/12/2026 16:14 — Utilisation de l'IA ajoutée à la soutenance (demande de l'intervenant) : diapositive 15 (`support.md` et diaporama), Q71 ; diapositives 1, 10, 11 et 14 ramenées à 0:45, total toujours 20:00 ; notes de la diapositive 11 mises aux chiffres actuels (221 tests Vitest, 9 Playwright) ; Q63 et Q64 corrigées. 16 diapositives, 71 questions.
 
 22/12/2026 14:36 — `questions.md` : Q20 appuyée sur les consignes (orchestrateur ou cloud, Minikube cité), Q70 ajoutée (photos par adresse web), Q69 corrigée (scan de nuit prouvé). 70 questions.

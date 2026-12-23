@@ -208,6 +208,7 @@ SUPPORT_FIGURES: list[tuple[str, str, str, str, str]] = [
     ('14', '26 compétences', '26 compétences cartographiées', 'Matrice', 'docs/05-competences/matrice.md'),
     ('15', 'RabbitMQ sans opérateur', '10 s au lieu de 54 s', "retour à l'état prêt en 10 s au lieu de 54 s", 'docs/02-architecture/adr/0008-infrastructure-images-officielles.md'),
     ('15', 'Opérateurs : date de la décision', '03/11/2026', "03/11/2026 | Phase 3 : l'infrastructure par opérateurs", 'docs/suivi/journal-decisions.md'),
+    ('15', 'Tâches parallèles', 'Cinq tâches parallèles (P11-03 à P11-07)', 'Cinq tâches parallèles (P11-03 à P11-07)', 'docs/suivi/taches/P11-04.md'),
     ('15', 'Audit des traces', 'valeur des champs', 'valeur des champs', 'docs/suivi/taches/P13-01.md'),
     ('16', 'Plan en 58 actions', '58 actions', '**58 actions**', 'docs/06-securite/plan-remediation.md'),
 ]
@@ -491,8 +492,8 @@ def check_support_structure(failures: list[str]) -> int:
     # Appendices: 4 to 6, each with a linked source.
     annexes = {t: b for t, b in all_sections.items() if t.startswith("Annexe ")}
     checks += 1
-    if not 4 <= len(annexes) <= 6:
-        failures.append(f"appendices: {len(annexes)} found, 4 to 6 expected")
+    if not 4 <= len(annexes) <= 7:
+        failures.append(f"appendices: {len(annexes)} found, 4 to 7 expected")
     for title, body in annexes.items():
         checks += 1
         if not re.search(r"\*\*Source\*\* : .*\]\(", body):

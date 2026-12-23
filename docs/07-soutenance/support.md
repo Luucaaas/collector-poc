@@ -556,24 +556,25 @@ Deux résultats attendus à 12 mois, en grands nombres : criticité cumulée de 
 | --- | --- |
 | **Moi, Lead Developer** | Périmètre, choix structurants, actions sensibles |
 | **Agent chef** (Claude Opus) | Découpe, délègue, arbitre, fusionne, tient le suivi |
-| **Agent développeur** (Claude Sonnet) | Réalise une tâche sur sa branche, avec ses tests |
+| **Agent développeur** (Claude Sonnet) | Réalise une tâche sur sa branche, avec ses tests ; jusqu'à 5 en parallèle |
 | **Agent auditeur** (Claude Haiku) | Contrôle la branche avant fusion, a pour consigne de ne rien modifier |
 
 Sous le tableau, trois encadrés : « Ma décision » (opérateurs Kubernetes abandonnés, 10 s au lieu de 54 s), « Un audit utile » (rapport de test retiré d'un dépôt public), « La limite » (l'auditeur est aussi une IA : tests et scans bloquent la livraison).
 
-**Visuel** : tableau et encadrés à dessiner. En réserve, pour montrer une preuve : une [fiche de tâche](../suivi/taches/P13-01.md) et le [journal des décisions](../suivi/journal-decisions.md).
+**Visuel** : tableau et encadrés à dessiner. L'organisation détaillée est en annexe A7. En réserve, pour montrer une preuve : une [fiche de tâche](../suivi/taches/P13-01.md) et le [journal des décisions](../suivi/journal-decisions.md).
 
 **Chiffres et sources** :
 
 | Chiffre | Source |
 | --- | --- |
 | RabbitMQ de nouveau prêt en 10 s au lieu de 54 s sans opérateur | [ADR 0008](../02-architecture/adr/0008-infrastructure-images-officielles.md) |
+| Cinq tâches parallèles (P11-03 à P11-07) | [fiche P11-04](../suivi/taches/P11-04.md) |
 | Abandon des opérateurs décidé le 03/11/2026 | [journal des décisions](../suivi/journal-decisions.md) |
 | Traces de test avec la valeur des champs, retirées après l'audit du 29/11/2026 | [fiche P13-01](../suivi/taches/P13-01.md) |
 
 **Critères** : 9 (organisation et répartition des rôles), 10 (transparence sur la méthode).
 
-**Notes orales** : « J'ai utilisé l'IA, et je veux vous dire comment. Elle a produit l'essentiel du code et de la documentation. Un agent chef découpe le travail et fusionne, un agent développeur réalise chaque tâche sur sa branche, un agent auditeur la contrôle, avec pour consigne de ne rien modifier. Moi, je fixe le périmètre et je tranche les choix structurants. Un exemple : j'ai demandé si les opérateurs Kubernetes étaient vraiment la solution la plus simple. Nous les avons abandonnés, et RabbitMQ revient en dix secondes au lieu de cinquante-quatre. Autre exemple : un audit a bloqué un rapport de test qui aurait exposé les valeurs saisies, dans un dépôt public. La limite : l'auditeur est aussi une IA. C'est pourquoi les tests et les scans bloquent la livraison, quel que soit son avis. Comprendre et défendre ces choix reste mon travail. »
+**Notes orales** : « J'ai utilisé l'IA, et je veux vous dire comment. Elle a produit l'essentiel du code et de la documentation. Un agent chef découpe le travail et fusionne, un agent développeur réalise chaque tâche sur sa branche, un agent auditeur la contrôle avant la fusion. Jusqu'à cinq développeurs ont travaillé en parallèle, chacun dans sa copie du dépôt. Un jour, une limite d'usage a tout coupé : le travail a repris le lendemain, grâce à l'état écrit dans le dépôt. Moi, je fixe le périmètre et je tranche les choix structurants. Par exemple, j'ai demandé si les opérateurs Kubernetes étaient la solution la plus simple. Nous les avons abandonnés, et RabbitMQ revient en dix secondes au lieu de cinquante-quatre. La limite : l'auditeur est aussi une IA. C'est pourquoi les tests et les scans bloquent la livraison, quel que soit son avis. Comprendre et défendre ces choix reste mon travail. »
 
 **Transition** : « Il reste à dire honnêtement ce que le POC ne fait pas encore. »
 
@@ -668,3 +669,20 @@ Ces diapositives ne sont pas présentées. Elles servent à répondre aux questi
 **Source** : [architecture du POC, section 7](../02-architecture/architecture-poc.md#7-authentification--flux-oidc-avec-pkce) et [ADR 0004](../02-architecture/adr/0004-keycloak.md).
 
 **À dire** : le navigateur obtient son jeton par l'URL publique de Keycloak, le champ `iss` du jeton porte cette URL ; dans un pod, `127.0.0.1` désigne le pod lui-même, donc le service télécharge les clés de signature par l'URL interne du Service Kubernetes, tout en vérifiant que `iss` est l'URL publique.
+
+### Annexe A7 — Organisation des agents d'IA
+
+**Question visée** : « Combien d'agents en parallèle, et que se passe-t-il en cas de coupure ? »
+
+**Contenu** (tableau de 4 lignes) :
+
+| Sujet | Fonctionnement |
+| --- | --- |
+| Parallélisme | Le plus souvent un seul agent à la fois ; au maximum cinq développeurs ensemble (19/11/2026), un par zone du code |
+| Branches | Une branche `phase-N/nom-tache` par tâche ; en parallèle, un worktree git par agent ; fusion une par une dans `main` après audit |
+| Pull requests | Deux (P5-04 et P5-06), pour l'analyse SonarCloud avant fusion ; sinon fusion locale par l'agent chef |
+| Coupure | `ETAT.md`, la fiche de la tâche et git donnent l'état réel ; le travail reprend à la « prochaine action exacte » |
+
+**Source** : [règles d'organisation et de reprise](../../CLAUDE.md#organisation-multi-agents), [fiches de tâche](../suivi/taches/README.md), [état écrit à la coupure du 19/11/2026](https://github.com/Luucaaas/collector-poc/commit/7660d6b), [journal des décisions](../suivi/journal-decisions.md).
+
+**À dire** : le 19/11/2026, une limite d'usage a arrêté cinq tâches parallèles : une était terminée, quatre avaient des modifications non commitées dans leur worktree. L'état a été écrit dans `ETAT.md`, et les cinq tâches ont été auditées et fusionnées le lendemain. Limite : sans pull request obligatoire, c'est une règle écrite qui protège `main`, pas GitHub (PA-16).

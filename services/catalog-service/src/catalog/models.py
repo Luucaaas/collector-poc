@@ -1,4 +1,4 @@
-"""SQLAlchemy models of catalog_db (contrats.md §4.1): categories, shops and articles."""
+"""SQLAlchemy models of catalog_db (contrats.md §4.1): categories, shops, articles and chat."""
 
 import uuid
 from datetime import UTC, datetime
@@ -114,5 +114,40 @@ class PriceHistory(Base):
     new_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     changed_by: Mapped[str] = mapped_column(String(128))
     changed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now, server_default=func.now()
+    )
+
+
+class Conversation(Base):
+    """Chat about an article (US-07). The seller is not copied here: it is `shops.owner_id`."""
+
+    __tablename__ = "conversations"
+    # One conversation per (article, buyer), even with concurrent requests.
+    __table_args__ = (
+        UniqueConstraint("article_id", "buyer_id", name="uq_conversations_article_buyer"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    article_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("articles.id"))
+    buyer_id: Mapped[str] = mapped_column(String(128), index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now, server_default=func.now()
+    )
+    last_message_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=now, server_default=func.now()
+    )
+
+
+class Message(Base):
+    __tablename__ = "messages"
+    __table_args__ = (
+        Index("ix_messages_conversation_created", "conversation_id", text("created_at DESC")),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    conversation_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("conversations.id"))
+    author_id: Mapped[str] = mapped_column(String(128))
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=now, server_default=func.now()
     )

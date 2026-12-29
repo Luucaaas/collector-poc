@@ -199,7 +199,10 @@ def db_url(migrated_database_url: str) -> Iterator[str]:
     engine = create_engine(migrated_database_url)
     with engine.begin() as connection:
         connection.execute(
-            text("TRUNCATE price_history, article_photos, articles, shops, categories")
+            text(
+                "TRUNCATE messages, conversations, price_history, article_photos, articles, "
+                "shops, categories"
+            )
         )
     engine.dispose()
     yield migrated_database_url

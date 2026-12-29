@@ -1,6 +1,6 @@
 # Tests d'acceptation
 
-17 tests de bout en bout, **un par critère d'acceptation** de [`docs/03-backlog/user-stories.md`](../../docs/03-backlog/user-stories.md), nommés `test_usXX_caY_<description>`. Ils traversent les deux services, PostgreSQL, RabbitMQ et Keycloak : pytest + httpx pour l'API, aio-pika pour observer les événements sur une file temporaire liée à `article.events`.
+21 tests de bout en bout, **un par critère d'acceptation** de [`docs/03-backlog/user-stories.md`](../../docs/03-backlog/user-stories.md), nommés `test_usXX_caY_<description>`. Ils traversent les deux services, PostgreSQL, RabbitMQ et Keycloak : pytest + httpx pour l'API, aio-pika pour observer les événements sur une file temporaire liée à `article.events`.
 
 | Fichier | Story | Tests |
 | --- | --- | --- |
@@ -9,13 +9,14 @@
 | `test_us03_publication.py` | US-03 Publier un article | CA1 à CA4 |
 | `test_us04_price.py` | US-04 Modifier le prix | CA1 à CA3 |
 | `test_us05_notifications.py` | US-05 Intérêts et notifications | CA1 à CA4 |
+| `test_us07_chat.py` | US-07 Échanger avec le vendeur | CA1 à CA4 |
 
 ## Lancer
 
 ```bash
 deploy/compose/up.sh                                   # pile locale (une fois)
 cd tests/acceptance
-uv run pytest --junitxml=junit.xml                     # 17 tests
+uv run pytest --junitxml=junit.xml                     # 21 tests
 deploy/compose/down.sh --volumes                       # tout supprimer
 ```
 

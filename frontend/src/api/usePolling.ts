@@ -3,8 +3,8 @@ import { ApiError, describeError } from "./errors";
 
 /**
  * Runs `load` at mount, then `intervalMs` after the end of each run, with the rules of the notifications
- * feed: one request at a time, nothing while the tab is hidden or once unmounted. A 404 is final: the
- * resource does not exist for this user, so polling stops. `load` must be memoized (`useCallback`) and
+ * feed: one request at a time, nothing while the tab is hidden or once unmounted. A 404 (the resource
+ * does not exist for this user) and a 422 (malformed identifier in the URL) are final: polling stops. `load` must be memoized (`useCallback`) and
  * must not update the state once its signal is aborted.
  */
 export function usePolling(load: (signal: AbortSignal) => Promise<void>, intervalMs: number) {
@@ -26,7 +26,7 @@ export function usePolling(load: (signal: AbortSignal) => Promise<void>, interva
         if (!current.signal.aborted) setState({ message: null, notFound: false });
       } catch (error) {
         if (!current.signal.aborted) {
-          const notFound = error instanceof ApiError && error.status === 404;
+          const notFound = error instanceof ApiError && (error.status === 404 || error.status === 422);
           if (notFound) disposed = true;
           setState({ message: describeError(error), notFound });
         }

@@ -180,11 +180,12 @@ describe("ConversationPage", () => {
     expect(calls.some((c) => c.method === "POST")).toBe(false);
   });
 
-  it("says that the conversation is unavailable on a 404 and stops polling", async () => {
-    const calls = stubApi(() => problem(404));
+  it.each([404, 422])("says that the conversation is unavailable on a %i and stops polling", async (status) => {
+    const calls = stubApi(() => problem(status));
     renderWithConfig(tree());
     await advance();
     expect(screen.getByRole("heading", { level: 1, name: "Conversation indisponible" })).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Cette conversation n'existe pas, ou vous n'y participez pas.");
     await advance(THREAD_POLL_MS * 3);
     expect(calls).toHaveLength(1);
   });

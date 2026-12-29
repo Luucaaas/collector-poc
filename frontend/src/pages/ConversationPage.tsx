@@ -92,7 +92,9 @@ function ConversationView({ conversationId }: { conversationId: string }) {
         {polling.message ? (
           <>
             <PageHeader title="Conversation indisponible" />
-            <Alert severity="error">{polling.message}</Alert>
+            <Alert severity="error">
+              {polling.notFound ? "Cette conversation n'existe pas, ou vous n'y participez pas." : polling.message}
+            </Alert>
           </>
         ) : (
           <LoadingSkeleton label="Chargement de la conversation" />

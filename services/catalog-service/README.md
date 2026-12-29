@@ -1,6 +1,6 @@
 # catalog-service
 
-Service catalogue de Collector.shop : catégories, boutiques, articles, contrôle automatique, historique des prix et chat acheteur-vendeur. Cette version contient le socle technique (P4-01), les **catégories et boutiques** (P4-02, US-01 et US-02) les **articles, prix et événements** (P4-03, US-03 et US-04) et le **chat acheteur-vendeur** (P15-01, US-07).
+Service catalogue de Collector.shop : catégories, boutiques, articles, contrôle automatique, historique des prix et chat acheteur-vendeur. Cette version contient le socle technique (P4-01), les **catégories et boutiques** (P4-02, US-01 et US-02), les **articles, prix et événements** (P4-03, US-03 et US-04) et le **chat acheteur-vendeur** (P15-01, US-07).
 
 Le socle applique déjà les règles du POC :
 

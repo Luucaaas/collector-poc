@@ -230,7 +230,7 @@ jobs:
         run: uv run mypy --strict .
       - name: Start the stack (docker compose)
         run: deploy/compose/up.sh --no-build
-      - name: pytest (17 acceptance criteria)
+      - name: pytest (21 acceptance criteria)
         working-directory: tests/acceptance
         run: uv run pytest --junitxml=junit.xml
       - name: Upload junit.xml

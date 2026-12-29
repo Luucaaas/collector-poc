@@ -90,7 +90,7 @@ Identifiant : `P<phase>-<numéro>` (ex. `P2-01`). Branche : `phase-<N>/<nom-tach
 | P14-03 | Premier déploiement réel sur AKS | chef (avec Lucas) | main | terminée |
 | P14-04 | Documentation AKS : protocole 6, ADR 0009, architecture, soutenance | developpeur | `phase-14/doc-aks` | fusionnée |
 | P14-02 | Script `deploy/azure/azure.sh` : cluster AKS éphémère | developpeur | `phase-14/azure-script` | fusionnée |
-| P15-01 | Chat : API dans catalog-service | developpeur | `phase-15/chat-api` | en cours |
+| P15-01 | Chat : API dans catalog-service | developpeur | `phase-15/chat-api` | fusionnée |
 | P15-02 | Chat : front | developpeur | `phase-15/chat-front` | en cours |
 | P15-03 | Chat : intégration, Playwright et documentation | developpeur | `phase-15/chat-integration` | à faire |
 
@@ -98,7 +98,7 @@ Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-Attendre P15-01 et P15-02, auditer chaque branche, fusionner P15-01 puis P15-02, puis lancer P15-03. Ensuite restent les actions de Lucas (fin de l'avancement dans `CLAUDE.md`). À proposer : reconstruction hebdomadaire des images, protocole 5 rejoué sur AKS.
+Vérifier la CI de P15-01 sur main, attendre P15-02, l'auditer et la fusionner, puis lancer P15-03. Ensuite restent les actions de Lucas (fin de l'avancement dans `CLAUDE.md`). À proposer : reconstruction hebdomadaire des images, protocole 5 rejoué sur AKS.
 
 ## Décisions en attente
 
@@ -109,6 +109,8 @@ Attendre P15-01 et P15-02, auditer chaque branche, fusionner P15-01 puis P15-02,
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+29/12/2026 11:23 — P15-01 fusionnée (`aa5b5fd`) : API du chat, 308 tests, couverture 99 %. P15-02 en cours.
 
 29/12/2026 11:14 — Phase 15 ouverte (chat EF-21) : contrat, US-07, ADR 0010 et fiches P15-01 à P15-03 écrits ; P15-01 et P15-02 lancées en parallèle.
 

@@ -189,7 +189,7 @@ Les runs cités avant cette date (par exemple 42184897635, 42187473293, 42219458
 | Ruff (format, tests d'acceptation) | Ruff (format, acceptance tests) | backend |
 | mypy (strict, tests d'acceptation) | mypy (strict, acceptance tests) | backend |
 | Démarrer la pile (docker compose) | Start the stack (docker compose) | backend |
-| pytest (17 critères d'acceptation) | pytest (17 acceptance criteria) | backend |
+| pytest (17 critères d'acceptation) | pytest (17 acceptance criteria), devenu « 21 » avec le chat (P15-01) | backend |
 | Journaux des conteneurs | Container logs | backend |
 | Arrêter la pile | Stop the stack | backend |
 | Connexion à GHCR (GITHUB_TOKEN, aucun secret personnel) | Log in to GHCR (GITHUB_TOKEN, no personal secret) | backend, frontend |

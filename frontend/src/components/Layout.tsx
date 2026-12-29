@@ -29,12 +29,14 @@ import { Logo } from "./Logo";
 import { RejectedArticlesProvider } from "./RejectedArticles";
 import { ToastProvider } from "./Toast";
 
-const NAV: { to: string; label: string; role?: Role; badge?: boolean }[] = [
+/** `roles`: the entry is shown to a user holding at least one of them (no `roles`: to everybody). */
+const NAV: { to: string; label: string; roles?: Role[]; badge?: boolean }[] = [
   { to: "/", label: "Accueil" },
   { to: "/catalogue", label: "Catalogue" },
-  { to: "/vendre", label: "Vendre", role: "seller" },
-  { to: "/centres-interet", label: "Mes centres d'intérêt", role: "buyer", badge: true },
-  { to: "/categories", label: "Catégories", role: "admin" },
+  { to: "/vendre", label: "Vendre", roles: ["seller"] },
+  { to: "/centres-interet", label: "Mes centres d'intérêt", roles: ["buyer"], badge: true },
+  { to: "/messages", label: "Messages", roles: ["buyer", "seller"] },
+  { to: "/categories", label: "Catégories", roles: ["admin"] },
 ];
 
 function MenuIcon() {
@@ -50,10 +52,11 @@ export function Layout() {
   const auth = useAuth();
   const location = useLocation();
   const theme = useTheme();
-  const mobile = useMediaQuery(theme.breakpoints.down("md"));
+  // Below this width, the entries of an account with several roles no longer fit in the header.
+  const mobile = useMediaQuery(theme.breakpoints.down(1050));
   const [drawerOpen, setDrawerOpen] = useState(false);
   const roles = getRoles(auth.user);
-  const items = NAV.filter((item) => !item.role || roles.includes(item.role));
+  const items = NAV.filter((item) => !item.roles || item.roles.some((role) => roles.includes(role)));
   const isBuyer = auth.isAuthenticated && roles.includes("buyer");
   const mainRef = useRef<HTMLElement>(null);
   const shownPath = useRef(location.pathname);

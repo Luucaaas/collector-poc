@@ -9,8 +9,9 @@ import { getRoles, ROLE_LABELS, type Role } from "./roles";
  * Route guard: signed out → redirect to the Keycloak sign-in (then back to the requested
  * page); signed in without the role → "access denied". Display guard only.
  */
-export function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
+export function RequireRole({ role, children }: { role: Role | Role[]; children: ReactNode }) {
   const auth = useAuth();
+  const allowed = Array.isArray(role) ? role : [role];
   const location = useLocation();
   const returnTo = location.pathname + location.search;
   const mustSignIn = !auth.isLoading && !auth.isAuthenticated && !auth.error;
@@ -32,10 +33,11 @@ export function RequireRole({ role, children }: { role: Role; children: ReactNod
       </Stack>
     );
   }
-  if (!getRoles(auth.user).includes(role)) {
+  const roles = getRoles(auth.user);
+  if (!allowed.some((r) => roles.includes(r))) {
     return (
       <Alert severity="warning">
-        Accès refusé : cette page est réservée aux utilisateurs ayant le rôle « {ROLE_LABELS[role]} ».
+        Accès refusé : cette page est réservée aux utilisateurs ayant le rôle {allowed.map((r) => `« ${ROLE_LABELS[r]} »`).join(" ou ")}.
       </Alert>
     );
   }

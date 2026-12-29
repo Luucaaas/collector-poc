@@ -9,7 +9,7 @@ vi.mock("react-oidc-context", () => ({ useAuth: () => auth.current }));
 
 const signinRedirect = vi.fn(() => Promise.resolve());
 
-function renderGuard(role: "seller" | "admin" = "seller") {
+function renderGuard(role: "seller" | "admin" | ("buyer" | "seller")[] = "seller") {
   return render(
     <MemoryRouter initialEntries={["/vendre"]}>
       <RequireRole role={role}>
@@ -24,6 +24,16 @@ beforeEach(() => {
 });
 
 describe("RequireRole", () => {
+  it("accepts any of several roles, and names them all when refusing", () => {
+    auth.current = { isLoading: false, isAuthenticated: true, user: { access_token: fakeAccessToken(["seller"]) } };
+    const { unmount } = renderGuard(["buyer", "seller"]);
+    expect(screen.getByText("contenu protégé")).toBeInTheDocument();
+    unmount();
+    auth.current = { isLoading: false, isAuthenticated: true, user: { access_token: fakeAccessToken(["admin"]) } };
+    renderGuard(["buyer", "seller"]);
+    expect(screen.getByText(/ayant le rôle « acheteur » ou « vendeur »/)).toBeInTheDocument();
+  });
+
   it("sends a signed-out user to the sign-in", async () => {
     auth.current = { isLoading: false, isAuthenticated: false, signinRedirect };
     renderGuard();

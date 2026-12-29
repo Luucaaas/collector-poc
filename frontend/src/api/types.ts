@@ -66,6 +66,26 @@ export interface AppNotification {
   created_at: string;
 }
 
+export type ConversationRole = "BUYER" | "SELLER";
+
+export interface ChatMessage {
+  id: string;
+  body: string;
+  /** Written by the signed-in user: the API never returns the author's identifier. */
+  mine: boolean;
+  created_at: string;
+}
+
+export interface Conversation {
+  id: string;
+  article_id: string;
+  article_title: string;
+  shop_name: string;
+  my_role: ConversationRole;
+  last_message: ChatMessage;
+  created_at: string;
+}
+
 /** RFC 9457 error body (application/problem+json), contrats.md §1.3. */
 export interface ProblemDetails {
   type?: string;

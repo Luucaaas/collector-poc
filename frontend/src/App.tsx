@@ -7,6 +7,8 @@ import { Layout } from "./components/Layout";
 const HomePage = lazy(() => import("./pages/HomePage").then((m) => ({ default: m.HomePage })));
 const CataloguePage = lazy(() => import("./pages/CataloguePage").then((m) => ({ default: m.CataloguePage })));
 const ArticleDetailPage = lazy(() => import("./pages/ArticleDetailPage").then((m) => ({ default: m.ArticleDetailPage })));
+const ConversationPage = lazy(() => import("./pages/ConversationPage").then((m) => ({ default: m.ConversationPage })));
+const MessagesPage = lazy(() => import("./pages/MessagesPage").then((m) => ({ default: m.MessagesPage })));
 const CategoriesPage = lazy(() => import("./pages/CategoriesPage").then((m) => ({ default: m.CategoriesPage })));
 const InterestsPage = lazy(() => import("./pages/InterestsPage").then((m) => ({ default: m.InterestsPage })));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
@@ -32,6 +34,22 @@ export function App() {
           element={
             <RequireRole role="buyer">
               <InterestsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="messages"
+          element={
+            <RequireRole role={["buyer", "seller"]}>
+              <MessagesPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="messages/:conversationId"
+          element={
+            <RequireRole role={["buyer", "seller"]}>
+              <ConversationPage />
             </RequireRole>
           }
         />

@@ -69,6 +69,28 @@ describe("Layout: menus by role", () => {
   });
 });
 
+describe("Layout: Messages entry", () => {
+  it.each([["buyer"], ["seller"]])("is shown to a %s", (role) => {
+    renderLayout([role]);
+    expect(screen.getByRole("link", { name: "Messages" })).toHaveAttribute("href", "/messages");
+  });
+
+  it.each([
+    ["a visitor", null],
+    ["an admin only", ["admin"]],
+  ])("is hidden from %s", (_who, roles) => {
+    renderLayout(roles);
+    expect(screen.queryByRole("link", { name: "Messages" })).not.toBeInTheDocument();
+  });
+
+  it("is in the mobile menu too", async () => {
+    setMobile(true);
+    renderLayout(["seller"]);
+    await userEvent.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
+    expect(screen.getByRole("link", { name: "Messages" })).toBeInTheDocument();
+  });
+});
+
 describe("Layout: visitor, home link and mobile menu", () => {
   it("a visitor sees Accueil, Catalogue and Connexion only", () => {
     renderLayout(null);
@@ -94,7 +116,7 @@ describe("Layout: visitor, home link and mobile menu", () => {
     renderLayout(["buyer"]);
     await userEvent.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
     const dialog = await screen.findByRole("dialog", { name: "Menu" });
-    expect(within(dialog).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(dialog).getAllByRole("listitem")).toHaveLength(4);
   });
 
   it("references the drawer from the menu button only while the drawer is mounted", async () => {

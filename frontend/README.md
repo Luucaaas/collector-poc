@@ -1,6 +1,6 @@
 # Front React de Collector.shop
 
-Application web en **React + TypeScript** (outil de build : Vite), interface **MUI** en français. Elle couvre les 5 user stories : connexion à Keycloak, appels aux deux API, et 6 pages : accueil, catalogue, détail d'un article, espace vendeur, centres d'intérêt et catégories (voir ci-dessous).
+Application web en **React + TypeScript** (outil de build : Vite), interface **MUI** en français. Elle couvre les user stories US-01 à US-05 et US-07 (chat) : connexion à Keycloak, appels aux deux API, et 8 pages : accueil, catalogue, détail d'un article, espace vendeur, centres d'intérêt, messages, conversation et catégories (voir ci-dessous).
 
 ## Prérequis
 
@@ -41,7 +41,9 @@ L'application charge `/config.json` **avant** de démarrer : `authority` (adress
 | `theme.ts`, `usePageTitle.ts` | Thème MUI unique (palette, typographie système sans police externe, formes) ; titre de l'onglet par page |
 | `components/` | `Layout.tsx` (en-tête, navigation par rôle, menu mobile, lien d'évitement), `Logo`, `PageHeader` (seul `h1` + titre de page), `EmptyState`, `LoadingSkeleton`, `ItemCard` (illustration générée localement : couleur et initiales), `Toast` (notifications globales, `useToast`), `Notifications.tsx` (source unique de l'interrogation périodique des notifications d'un acheteur, lue par la page et par le badge de la navigation) |
 | `pages/` | Une page par route (détail ci-dessous) ; `pages/sell/` : formulaire de mise en vente et liste des articles du vendeur |
+| `chat/` | Chat acheteur-vendeur : formulaire de message, bouton « Contacter le vendeur », fil défilant, fusion des messages reçus (`messages.ts`) |
 | `format.ts`, `money.ts`, `reasons.ts` | Montants en euros et dates en `fr-FR` ; validation des montants saisis (chaîne décimale, jamais de `number`) ; motifs de rejet traduits |
+| `api/usePolling.ts` | Interrogation périodique des messages : une requête à la fois, arrêt quand l'onglet est caché ou au démontage, et définitif sur un 404 |
 | `api/useAction.ts` | Hook d'envoi de formulaire : bouton désactivé pendant l'envoi, erreur traduite, pas de double soumission |
 | `test/` | Réglages des tests (jest-dom, nettoyage des stockages) |
 
@@ -59,12 +61,23 @@ Chaque page est chargée à la demande (`React.lazy` + `Suspense` dans `App.tsx`
 | `/vendre` Vendre | `seller` (US-02 à US-04) | Mes boutiques et création ; mise en vente avec le résultat du contrôle automatique (`Article publié`, `Article rejeté` avec motifs, ou `Saisie à corriger` pour un 422) ; mes articles par boutique, modification du prix et historique |
 | `/centres-interet` Mes centres d'intérêt | `buyer` (US-05) | Catégories suivies, préférences `new_article` et `price_changed`, notifications mises à jour toutes les 10 s sans recharger la page (arrêt quand l'onglet est caché, une requête à la fois, bouton « Actualiser » pour forcer) ; badge du nombre de notifications dans la navigation |
 
+| `/messages` Messages | `buyer` ou `seller` (US-07) | Conversations, la plus récente d'abord, marquées « Achat » ou « Vente » ; mise à jour toutes les 10 s ; pagination |
+| `/messages/:conversationId` Conversation | `buyer` ou `seller`, participant (US-07) | Fil du plus ancien au plus récent, bouton « Afficher les messages précédents », réponse ; mise à jour toutes les 5 s |
+
 Un prix identique au prix actuel n'est pas envoyé à l'API : l'interface dit qu'aucune modification n'a été enregistrée (RM-04 : pas de ligne d'historique).
+
+## Chat acheteur-vendeur (US-07)
+
+- **Ouvrir** : sur la page d'un article publié, un acheteur connecté a le bouton « Contacter le vendeur » ; après l'envoi, la conversation s'ouvre. Le propriétaire de l'article (`seller_id` égal au `sub` connecté) ne voit rien, un visiteur est invité à se connecter.
+- **Anonymat** : l'API ne renvoie aucun identifiant d'utilisateur. L'autre partie est désignée par le nom de la boutique ou par « Acheteur » ; le vendeur distingue ses acheteurs par la date d'ouverture de la conversation.
+- **Coordonnées** : l'avertissement en direct (`contact.ts`) n'est qu'une aide, il ne bloque pas l'envoi. Le serveur décide (422) et le brouillon est conservé.
+- **Mise à jour** : les messages reçus sont fusionnés par identifiant. Si plus d'une page est arrivée entre deux mises à jour, les pages suivantes sont lues jusqu'à un message déjà connu. Le fil ne défile vers un nouveau message que si le lecteur est déjà en bas (ou s'il vient de l'écrire). Les nouveaux messages reçus sont annoncés (`aria-live`).
+- **Affichage** : le texte d'un message est rendu comme du texte, jamais comme du HTML.
 
 ## Accessibilité (passe de P12-04, sans internationalisation)
 
 - Contrastes : toutes les paires texte et fond du thème atteignent 4,5:1 (WCAG AA), contrôlées par `src/theme.test.ts` ; les couleurs d'avertissement et d'information par défaut de MUI (3,1:1 et 3,9:1 sous un texte blanc) sont remplacées. L'état « éteint » d'un interrupteur atteint 3:1.
-- Clavier : lien « Aller au contenu », anneau de focus de 3 px sur tous les éléments interactifs (blanc dans l'en-tête), focus ramené au contenu après chaque navigation, menu mobile qui garde et rend le focus. Mouvements réduits respectés (`prefers-reduced-motion`).
+- Clavier : lien « Aller au contenu », anneau de focus de 3 px sur tous les éléments interactifs (blanc dans l'en-tête), focus ramené au contenu après chaque navigation, menu mobile (sous 1 050 px, pour qu'un compte à plusieurs rôles ne déborde pas de l'en-tête) qui garde et rend le focus. Mouvements réduits respectés (`prefers-reduced-motion`).
 - Lecteurs d'écran : un seul `h1` par page, titre d'onglet par page, formulaires nommés, erreurs reliées à leur champ (`aria-invalid`, `aria-describedby`), compteurs et badge annoncés en texte (« Mes centres d'intérêt (3 notifications) »), liens « Voir l'article « titre » » distincts.
 - Contrôle automatique : axe-core 4.10.2 (règles WCAG 2.0 et 2.1 A et AA, plus bonnes pratiques) lancé hors dépôt pendant la refonte (P12-04), puis rendu reproductible par `@axe-core/playwright` 4.13.0 dans le test 8 des parcours (P12-05), sur les sept pages à 1280 px et 375 px, menu mobile ouvert compris : 0 violation après correction de deux écarts (liste du menu mobile invalide, boîte de dialogue sans nom). Les lecteurs d'écran eux-mêmes n'ont pas été essayés.
 

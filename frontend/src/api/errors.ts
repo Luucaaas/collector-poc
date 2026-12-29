@@ -21,6 +21,8 @@ export class ApiError extends Error {
 const CODE_MESSAGES: Record<string, string> = {
   CONTACT_EMAIL: "Le texte ne doit contenir aucune adresse email.",
   CONTACT_PHONE: "Le texte ne doit contenir aucun numéro de téléphone.",
+  ARTICLE_NOT_FOUND: "Cet article n'est plus disponible : vous ne pouvez pas contacter le vendeur.",
+  OWN_ARTICLE: "Cet article est le vôtre : vous ne pouvez pas vous écrire à vous-même.",
   SHOP_NOT_FOUND: "La boutique choisie n'existe pas.",
   CATEGORY_NOT_FOUND: "La catégorie choisie n'existe pas.",
   TOO_MANY_CATEGORIES: "Vous ne pouvez pas choisir plus de 20 catégories.",
@@ -53,6 +55,8 @@ const FIELD_LABELS: Record<string, string> = {
   currency: "devise",
   new_article: "nouvel article",
   price_changed: "changement de prix",
+  article_id: "article",
+  body: "message",
 };
 
 /** Label of a field; the raw name is the fallback for an unknown field (e.g. "photo_urls.0" becomes "adresse de la photo"). */
@@ -64,6 +68,8 @@ function fieldLabel(field: string): string {
 const BUSINESS_CODES = [
   "CONTACT_EMAIL",
   "CONTACT_PHONE",
+  "ARTICLE_NOT_FOUND",
+  "OWN_ARTICLE",
   "SHOP_NOT_FOUND",
   "CATEGORY_NOT_FOUND",
   "TOO_MANY_CATEGORIES",

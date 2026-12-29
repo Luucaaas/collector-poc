@@ -5,6 +5,7 @@ import type { Article, Category, Page, PriceHistoryEntry, Shop } from "../api/ty
 import { useApi } from "../api/useApi";
 import { useAsync } from "../api/useAsync";
 import { getRoles } from "../auth/roles";
+import { ContactSeller, useContactSeller, type ContactSellerState } from "../chat/ContactSeller";
 import { ArticlePrice } from "../components/ArticlePrice";
 import { Tile } from "../components/ItemCard";
 import { PageHeader } from "../components/PageHeader";
@@ -70,7 +71,7 @@ function PriceHistory({ article }: { article: Article }) {
   );
 }
 
-function ArticleDetail({ article }: { article: Article }) {
+function ArticleDetail({ article, contact }: { article: Article; contact: ContactSellerState }) {
   const api = useApi();
   const auth = useAuth();
   const categories = useAsync((signal) => api.catalog<Page<Category>>("/categories", { signal }), [api]);
@@ -102,6 +103,7 @@ function ArticleDetail({ article }: { article: Article }) {
           Motifs du rejet : {article.rejection_reasons.map(describeReason).join(", ")}.
         </Alert>
       )}
+      <ContactSeller article={article} contact={contact} />
       <Divider />
       <Stack component="section" aria-labelledby="description-title" spacing={1}>
         <Typography variant="h5" component="h2" id="description-title">
@@ -117,7 +119,15 @@ function ArticleDetail({ article }: { article: Article }) {
 /** Article detail page (`/catalogue/:articleId`): public for a PUBLISHED article. */
 export function ArticleDetailPage() {
   const { articleId = "" } = useParams();
+  const auth = useAuth();
+  // Keyed by user and article: a draft message never follows from one to another.
+  return <ArticleView key={`${auth.user?.profile.sub ?? "anonymous"}:${articleId}`} articleId={articleId} />;
+}
+
+function ArticleView({ articleId }: { articleId: string }) {
   const api = useApi();
+  // Held here because the article is loaded again when the access token is renewed: the draft must survive.
+  const contact = useContactSeller(articleId);
   const article = useAsync(
     (signal) => api.catalog<Article>(`/articles/${encodeURIComponent(articleId)}`, { signal }),
     [api, articleId],
@@ -132,5 +142,5 @@ export function ArticleDetailPage() {
       </Stack>
     );
   }
-  return <ArticleDetail article={article.data} />;
+  return <ArticleDetail article={article.data} contact={contact} />;
 }

@@ -1,13 +1,15 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Article } from "../api/types";
-import { json, problem, renderWithConfig, stubApi } from "../test/api";
+import { ConfigContext } from "../config";
+import { CONFIG, json, problem, renderWithConfig, stubApi } from "../test/api";
 import { fakeAccessToken } from "../test/jwt";
 import { ArticleDetailPage } from "./ArticleDetailPage";
 
 let user: { access_token: string; profile: { sub: string } } | null;
-vi.mock("react-oidc-context", () => ({ useAuth: () => ({ user }) }));
+const signinRedirect = vi.fn();
+vi.mock("react-oidc-context", () => ({ useAuth: () => ({ user, signinRedirect }) }));
 
 const article = (over: Partial<Article> = {}): Article => ({
   id: "a1",
@@ -109,5 +111,82 @@ describe("ArticleDetailPage", () => {
     serve(article({ status: "REJECTED", rejection_reasons: ["CONTACT_EMAIL"] }));
     renderPage();
     expect(await screen.findByText(/Motifs du rejet : le texte contient une adresse email/)).toBeInTheDocument();
+  });
+});
+
+describe("ArticleDetailPage: contacting the seller", () => {
+  const buyer = () => ({ access_token: fakeAccessToken(["buyer"]), profile: { sub: "u9" } });
+  const tree = () => (
+    <MemoryRouter initialEntries={["/catalogue/a1"]}>
+      <Routes>
+        <Route path="/catalogue/:articleId" element={<ArticleDetailPage />} />
+        <Route path="/messages/:conversationId" element={<p>conversation page</p>} />
+      </Routes>
+    </MemoryRouter>
+  );
+  const contactButton = () => screen.queryByRole("button", { name: "Contacter le vendeur" });
+  const shopShown = () => screen.findByText(/Boutique : Boutique Rétro/);
+
+  /** Opens the form as a buyer, types `text` and sends it, with `answer` to the POST. */
+  async function write(text: string, answer: Response) {
+    user = buyer();
+    const calls = stubApi((call) => {
+      if (call.method === "POST") return answer;
+      if (call.path.startsWith("/categories")) return json({ items: [], total: 0 });
+      if (call.path.startsWith("/shops/")) return json({ id: "s1", name: "Boutique Rétro" });
+      return json(article());
+    });
+    const view = renderWithConfig(tree());
+    fireEvent.click(await screen.findByRole("button", { name: "Contacter le vendeur" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Votre message" }), { target: { value: text } });
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer" }));
+    return { calls, view };
+  }
+
+  it("invites a visitor to sign in and comes back to the article", async () => {
+    serve(article());
+    renderPage();
+    await shopShown();
+    expect(contactButton()).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+    expect(signinRedirect).toHaveBeenCalledWith({ state: { returnTo: "/catalogue/a1" } });
+  });
+
+  it.each([
+    ["the owner of the article, even with the buyer role", ["seller", "buyer"], "u1"],
+    ["another seller", ["seller"], "u2"],
+  ])("offers nothing to %s", async (_who, roles, sub) => {
+    user = { access_token: fakeAccessToken(roles), profile: { sub } };
+    serve(article());
+    renderPage();
+    await shopShown();
+    expect(contactButton()).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Se connecter" })).not.toBeInTheDocument();
+  });
+
+  it("sends the first message and opens the conversation", async () => {
+    const { calls } = await write(" A-t-elle sa boîte ? ", json({ id: "k1" }, 201));
+    expect(await screen.findByText("conversation page")).toBeInTheDocument();
+    expect(calls.filter((c) => c.method === "POST")).toEqual([
+      { method: "POST", path: "/conversations", body: { article_id: "a1", body: "A-t-elle sa boîte ?" } },
+    ]);
+  });
+
+  it.each([
+    ["ARTICLE_NOT_FOUND", "article_id", "Cet article n'est plus disponible : vous ne pouvez pas contacter le vendeur."],
+    ["OWN_ARTICLE", "article_id", "Cet article est le vôtre : vous ne pouvez pas vous écrire à vous-même."],
+    ["CONTACT_EMAIL", "body", "Le texte ne doit contenir aucune adresse email."],
+    ["CONTACT_PHONE", "body", "Le texte ne doit contenir aucun numéro de téléphone."],
+  ])("translates the refusal %s and keeps the draft", async (code, field, text) => {
+    await write("Bonjour", problem(422, { errors: [{ field, code }] }));
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Votre message" })).toHaveValue("Bonjour");
+  });
+
+  it("keeps the draft when the article is reloaded after a token renewal", async () => {
+    const { view } = await write("Bonjour", problem(422));
+    user = { access_token: `${fakeAccessToken(["buyer"])}-renewed`, profile: { sub: "u9" } };
+    view.rerender(<ConfigContext.Provider value={CONFIG}>{tree()}</ConfigContext.Provider>);
+    expect(await screen.findByRole("textbox", { name: "Votre message" })).toHaveValue("Bonjour");
   });
 });

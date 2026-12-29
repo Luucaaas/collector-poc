@@ -15,3 +15,4 @@ Nommage : `NNNN-titre-court.md`.
 | [0007](0007-simplification-perimetre-poc.md) | Simplification du périmètre du POC : chaque retrait justifié, avec son risque | Acceptée | 2026-10-31 |
 | [0008](0008-infrastructure-images-officielles.md) | Infrastructure du POC : images officielles et manifestes simples, sans opérateur ni cert-manager (essai des opérateurs abandonné). Exception : kube-prometheus-stack. Opérateurs dans la cible | Acceptée | 2026-11-03 |
 | [0009](0009-aks-ephemere.md) | Environnement managé : AKS éphémère créé à la demande, k3d reste la référence ; remplace le repli Oracle OKE | Acceptée sous réserve (critère 5) | 2026-12-06 |
+| [0010](0010-chat-dans-catalog-service.md) | Chat acheteur-vendeur (EF-21) : module de `catalog-service`, livraison par interrogation périodique ; service dédié et WebSocket dans la cible | Acceptée | 2026-12-29 |

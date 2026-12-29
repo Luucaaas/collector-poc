@@ -115,3 +115,20 @@ Les critères utilisent des comptes provisionnés dans le realm Keycloak `collec
 | CA2 | **Étant donné** que `chloe` s'intéresse à « Figurines » avec les notifications « nouvel article » activées, **quand** `alice` publie un article conforme dans « Figurines », **alors** en moins de 2 secondes une notification `NEW_ARTICLE` portant le titre et le prix de l'article apparaît dans les notifications de `chloe`, et `alice` ne reçoit aucune notification pour son propre article. |
 | CA3 | **Étant donné** que `chloe` s'intéresse à « Figurines », **quand** `alice` passe le prix d'un article de cette catégorie de 120 € à 95 €, **alors** `chloe` reçoit une notification `PRICE_CHANGED` indiquant 120 € → 95 € si ce type est activé, et aucune s'il est désactivé. |
 | CA4 | **Étant donné** que `chloe` a des notifications, **quand** un appel arrive sans jeton ou authentifié comme `bob` (seul rôle `seller`), **alors** la réponse est respectivement 401 ou 403. `alice`, qui a le rôle `buyer`, ne voit que ses propres notifications. |
+
+---
+
+## US-07 — Échanger avec le vendeur à propos d'un article
+
+**En tant qu'** acheteur, **je veux** écrire au vendeur depuis la page d'un article et retrouver nos échanges dans mon espace **afin de** poser mes questions avant d'acheter, sans quitter la plateforme.
+
+- Priorité : Should · Estimation : 5 points
+- Exigences : EF-21, EF-05, RM-02
+- Ajoutée le 29/12/2026 à la demande de Lucas ([ADR 0010](../02-architecture/adr/0010-chat-dans-catalog-service.md)). Le numéro US-06, celui de l'ancienne story sur la fraude, n'est pas réutilisé. **En cours de réalisation** : les totaux de la vue d'ensemble l'intégreront à la livraison.
+
+| # | Critère d'acceptation |
+| --- | --- |
+| CA1 | **Étant donné** qu'`alice` a publié un article, **quand** `chloe` (rôle `buyer`) lui écrit depuis cet article puis qu'`alice` répond, **alors** les deux réponses sont 201, chacune retrouve la conversation dans `GET /conversations/me`, et les deux messages y sont, du plus récent au plus ancien. |
+| CA2 | **Étant donné** une conversation ouverte, **quand** un participant envoie un message contenant un email ou un numéro de téléphone, **alors** la réponse est 422 avec le motif `CONTACT_EMAIL` ou `CONTACT_PHONE`, et le message n'est pas enregistré. |
+| CA3 | **Étant donné** une conversation entre `chloe` et `alice`, **quand** un appel arrive sans jeton, ou authentifié comme `bob`, qui n'y participe pas, **alors** la réponse est respectivement 401 ou 404, en lecture comme en écriture. |
+| CA4 | **Étant donné** un article publié par `alice` et un article rejeté, **quand** `alice` écrit à propos de son propre article, `chloe` à propos de l'article rejeté, et `bob` (seul rôle `seller`) à propos de l'article publié, **alors** les réponses sont respectivement 422 (`OWN_ARTICLE`), 422 (`ARTICLE_NOT_FOUND`) et 403. |

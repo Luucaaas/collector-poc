@@ -4,6 +4,8 @@
 
 ## Phase en cours
 
+**Phase 15 ouverte le 29/12/2026** (décision de Lucas) : chat acheteur-vendeur, EF-21, issue #35. P15-01 (API) et P15-02 (front) en parallèle sur le contrat figé dans `contrats.md` §2.1, puis P15-03 (Playwright, documentation). Choix : module de `catalog-service`, interrogation périodique (ADR 0010).
+
 **Phase 14 terminée le 22/12/2026**, ouverte le 06/12/2026 (décision de Lucas) : déploiement éphémère sur Azure AKS (abonnement Azure for Students, 90 € de crédit jusqu'au 20/11/2027). Le cluster est créé à la demande, déployé avec le même chart, puis supprimé après usage. Tâches : P14-00 (CVE du scan nocturne, préalable), P14-01 (déploiement paramétré), P14-02 (`deploy/azure/azure.sh`), P14-03 (premier déploiement réel, en présence de Lucas), P14-04 (protocole 6, ADR 0009, documentation).
 
 **Phase 10 terminée le 12/11/2026** (soutenance) pour la part du chef et des agents : README et guide du jury (P10-01), démo de 6 min outillée (P10-02), support de 20 min et diaporama de 23 diapositives (P10-03, https://claude.ai/artifact/MdhpZcHvTz1qiuib1BMHoU, privé), 68 questions probables et glossaire de 79 termes (P10-04), protocole 5 rejoué le 11/11. **Restent à Lucas** : vidéo de secours, 2 ou 3 répétitions minutées, réponse à « avez-vous réalisé ce POC seul, avec quels outils ? », relecture des références juridiques « à confirmer » et des montants des échelles d'impact, acceptation des risques résiduels R-01, R-30 et R-34, cluster reconstruit la veille (liste « La veille » de `docs/07-soutenance/demo/script-demo.md`).
@@ -88,12 +90,15 @@ Identifiant : `P<phase>-<numéro>` (ex. `P2-01`). Branche : `phase-<N>/<nom-tach
 | P14-03 | Premier déploiement réel sur AKS | chef (avec Lucas) | main | terminée |
 | P14-04 | Documentation AKS : protocole 6, ADR 0009, architecture, soutenance | developpeur | `phase-14/doc-aks` | fusionnée |
 | P14-02 | Script `deploy/azure/azure.sh` : cluster AKS éphémère | developpeur | `phase-14/azure-script` | fusionnée |
+| P15-01 | Chat : API dans catalog-service | developpeur | `phase-15/chat-api` | en cours |
+| P15-02 | Chat : front | developpeur | `phase-15/chat-front` | en cours |
+| P15-03 | Chat : intégration, Playwright et documentation | developpeur | `phase-15/chat-integration` | à faire |
 
 Statuts possibles : à faire / en cours / en audit / fusionnée.
 
 ## Prochaine action exacte
 
-Plus de tâche ouverte pour les agents : restent les actions de Lucas (fin de l'avancement dans `CLAUDE.md`). À proposer : reconstruction hebdomadaire des images, protocole 5 rejoué sur AKS.
+Attendre P15-01 et P15-02, auditer chaque branche, fusionner P15-01 puis P15-02, puis lancer P15-03. Ensuite restent les actions de Lucas (fin de l'avancement dans `CLAUDE.md`). À proposer : reconstruction hebdomadaire des images, protocole 5 rejoué sur AKS.
 
 ## Décisions en attente
 
@@ -104,6 +109,8 @@ Plus de tâche ouverte pour les agents : restent les actions de Lucas (fin de l'
 | Ancien cache npm `~/.npm-ancien` (fichiers de root) | Lucas (mot de passe) | Non bloquant, à supprimer avec `sudo` quand il veut. Node 22 et `check-tools.sh --cluster` faits le 04/11/2026 |
 
 ## Dernière mise à jour
+
+29/12/2026 11:14 — Phase 15 ouverte (chat EF-21) : contrat, US-07, ADR 0010 et fiches P15-01 à P15-03 écrits ; P15-01 et P15-02 lancées en parallèle.
 
 23/12/2026 08:44 — Soutenance, organisation des agents (demande de Lucas) : annexe A7, Q72 (parallélisme, branches, pull requests) et Q73 (reprise après coupure, cas du 19/11/2026), notes de la diapositive 15 complétées. 16 diapositives, 7 annexes, 73 questions, toujours 20:00.
 

@@ -35,7 +35,7 @@ Ce document fixe les contrats entre les composants du POC : API REST des deux se
 - JSON en UTF-8. Identifiants en UUID v4. Dates en ISO 8601 et en UTC (`2026-11-02T14:05:00Z`).
 - **Montants en chaîne décimale** (`"120.00"`) avec une devise ISO 4217 (`"EUR"`). On évite ainsi les erreurs d'arrondi des nombres flottants.
 - Dans l'API REST, les champs inconnus sont refusés (Pydantic `extra="forbid"`, ENF-07). Les événements suivent une autre règle (§3.3 : producteur strict, consommateur tolérant).
-- Pagination par `limit` (20 par défaut, 100 au maximum) et `offset` pour `GET /articles` et `GET /me/notifications`. La réponse contient `items` et `total`.
+- Pagination par `limit` (20 par défaut, 100 au maximum) et `offset` pour `GET /articles`, `GET /me/notifications`, `GET /conversations/me` et `GET /conversations/{id}/messages`. La réponse contient `items` et `total`.
 - Les listes de référence, bornées par nature (`GET /categories`, `GET /shops/me`), ne sont pas paginées : elles renvoient tous les éléments sous la forme `{"items": [...], "total": n}`.
 - Les erreurs suivent la RFC 9457 (*Problem Details*, `application/problem+json`) :
 
@@ -71,6 +71,11 @@ Codes communs à tous les endpoints protégés, non répétés dans les tableaux
 | GET | `/api/v1/articles/{article_id}` | public si `PUBLISHED`, sinon propriétaire ou `admin` | 200, 404 | US-03, US-04 |
 | PUT | `/api/v1/articles/{article_id}/price` | `seller`, propriétaire de l'article | 200, 403, 404 (aussi pour un tiers sur un article non publié), 409 (article non publié), 422 | US-04 |
 | GET | `/api/v1/articles/{article_id}/price-history` | propriétaire ou `admin` | 200 (`{items, total}`, ordre chronologique), 403, 404 (aussi pour un tiers sur un article non publié) | US-04 |
+| POST | `/api/v1/conversations` | `buyer` | 201, 403, 422 (dont `ARTICLE_NOT_FOUND`, `OWN_ARTICLE`, `CONTACT_EMAIL`, `CONTACT_PHONE`) | US-07 |
+| GET | `/api/v1/conversations/me?limit=&offset=` | authentifié | 200 | US-07 |
+| GET | `/api/v1/conversations/{conversation_id}` | participant | 200, 404 (aussi pour un tiers) | US-07 |
+| GET | `/api/v1/conversations/{conversation_id}/messages?limit=&offset=` | participant | 200, 404 (aussi pour un tiers) | US-07 |
+| POST | `/api/v1/conversations/{conversation_id}/messages` | participant | 201, 404 (aussi pour un tiers), 422 (dont `CONTACT_EMAIL`, `CONTACT_PHONE`) | US-07 |
 
 **Pourquoi `PUT` pour le prix.** On remplace une valeur : renvoyer la même requête produit le même état, ce qui correspond à la définition HTTP de l'idempotence (RFC 9110). RM-04 en découle : un prix identique ne crée ni ligne d'historique ni événement.
 
@@ -130,6 +135,34 @@ Si le contrôle échoue (RM-02), la réponse est aussi un 201, avec `"status": "
 Réponse 200 : l'article mis à jour, au même format que ci-dessus.
 
 **Historique des prix** (`GET /api/v1/articles/{article_id}/price-history`) : `{"items": [...], "total": 1}`. Chaque ligne porte `old_price`, `new_price`, `changed_by` (le `sub` de l'auteur) et `changed_at` (ISO 8601 UTC).
+
+**Chat acheteur-vendeur** (US-07, [ADR 0010](adr/0010-chat-dans-catalog-service.md)). Une conversation relie un acheteur au vendeur d'un article : **une seule par couple (article, acheteur)**. Ses participants sont l'acheteur qui l'a ouverte et le propriétaire de la boutique de l'article.
+
+```jsonc
+// POST /api/v1/conversations : ouvre la conversation avec son premier message.
+// Si elle existe déjà, le message y est ajouté. Réponse 201 : la conversation.
+{ "article_id": "9c4e7f10-2b3a-4d5e-8f6a-7b8c9d0e1f23", "body": "Bonjour, la figurine a-t-elle sa boîte ?" }
+
+// Conversation (réponse du POST, du GET par identifiant, et élément de GET /conversations/me)
+{
+  "id": "5d0c1c0e-6f0b-4a57-9a43-0c1f4f1f7a11",
+  "article_id": "9c4e7f10-2b3a-4d5e-8f6a-7b8c9d0e1f23",
+  "article_title": "Boba Fett Kenner 1979",
+  "shop_name": "La malle d'Alice",
+  "my_role": "BUYER",
+  "last_message": { "id": "…", "body": "Bonjour, la figurine a-t-elle sa boîte ?", "mine": true, "created_at": "2026-12-29T14:05:00Z" },
+  "created_at": "2026-12-29T14:05:00Z"
+}
+
+// POST /api/v1/conversations/{id}/messages. Réponse 201 : le message (id, body, mine, created_at).
+{ "body": "Oui, elle est complète." }
+```
+
+- **Texte** : 1 à 1 000 caractères après suppression des espaces de début et de fin.
+- **Coordonnées** : un message qui contient un email ou un téléphone est refusé en 422 (champ `body`, mêmes codes et même moteur que RM-02) et **rien n'est enregistré**, pas même la conversation s'il était le premier. Le texte refusé n'est jamais écrit dans les logs.
+- **Article** : inexistant ou non publié, il donne le même 422 `ARTICLE_NOT_FOUND` (champ `article_id`), pour ne pas révéler un article rejeté. Un vendeur ne peut pas s'écrire à lui-même : `OWN_ARTICLE`.
+- **Confidentialité** : pour un tiers, `admin` compris, la conversation n'existe pas (404). Aucun `sub` n'est renvoyé : `my_role` (`BUYER` ou `SELLER`) et `mine` suffisent à l'affichage. L'acheteur est désigné par « Acheteur », le vendeur par le nom de sa boutique.
+- **Ordre** : `GET /conversations/me` commence par la conversation au message le plus récent, `GET …/messages` par le message le plus récent. Les deux sont paginés (`{items, total}`).
 
 ### 2.2 notification-service
 
@@ -356,6 +389,8 @@ erDiagram
     SHOPS ||--o{ ARTICLES : contient
     ARTICLES ||--|{ ARTICLE_PHOTOS : illustre
     ARTICLES ||--o{ PRICE_HISTORY : historise
+    ARTICLES ||--o{ CONVERSATIONS : concerne
+    CONVERSATIONS ||--|{ MESSAGES : contient
 
     CATEGORIES {
         uuid id PK
@@ -399,10 +434,25 @@ erDiagram
         varchar changed_by "sub Keycloak"
         timestamptz changed_at
     }
+    CONVERSATIONS {
+        uuid id PK
+        uuid article_id FK "UNIQUE avec buyer_id"
+        varchar buyer_id "sub Keycloak, index"
+        timestamptz created_at
+        timestamptz last_message_at
+    }
+    MESSAGES {
+        uuid id PK
+        uuid conversation_id FK
+        varchar author_id "sub Keycloak"
+        text body
+        timestamptz created_at
+    }
 ```
 
 - `GET /articles` s'appuie sur un index `(status, category_id, created_at DESC)`.
-- Le vendeur d'un article se déduit de `shops.owner_id`. Il n'est pas dupliqué dans `articles`.
+- Le vendeur d'un article se déduit de `shops.owner_id`. Il n'est pas dupliqué dans `articles`, ni dans `conversations`.
+- La contrainte `UNIQUE (article_id, buyer_id)` garantit une seule conversation par acheteur et par article, même si deux requêtes arrivent en même temps. `GET …/messages` s'appuie sur un index `(conversation_id, created_at DESC)`.
 
 ### 4.2 notification_db (notification-service)
 
@@ -446,5 +496,6 @@ erDiagram
 | `GET /articles`, `GET /articles/{id}` | US-03, US-04 | EF-01 |
 | `PUT /articles/{id}/price`, `GET /articles/{id}/price-history` | US-04 | EF-06, RM-04, ENF-08 |
 | `/me/interests`, `/me/preferences`, `/me/notifications` | US-05 | EF-10, EF-12 à EF-16, RM-08 |
+| `/conversations`, `/conversations/me`, `/conversations/{id}`, `/conversations/{id}/messages` | US-07 | EF-21, EF-05, RM-02 |
 | Événement `article.published` | US-03, US-05 | EF-13, EF-25 |
 | Événement `article.price_changed` | US-04, US-05 | EF-14, EF-25 |

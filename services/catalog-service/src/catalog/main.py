@@ -11,6 +11,7 @@ from catalog.articles import router as articles_router
 from catalog.auth import JwksCache, TokenVerifier
 from catalog.categories import router as categories_router
 from catalog.config import Settings
+from catalog.conversations import router as conversations_router
 from catalog.correlation import REQUEST_ID_HEADER, CorrelationMiddleware
 from catalog.db import create_engine
 from catalog.errors import register_error_handlers
@@ -24,7 +25,6 @@ from catalog.shops import router as shops_router
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()  # read from the environment
     configure_logging(settings.log_level)
-
     engine = create_engine(settings.database_url, settings.db_connect_timeout_seconds)
 
     @asynccontextmanager
@@ -70,6 +70,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(categories_router)
     app.include_router(shops_router)
     app.include_router(articles_router)
+    app.include_router(conversations_router)
     setup_metrics(app)
     # The last middleware added is the outermost: CORS last (Sonar python:S8414), so
     # that the CORS headers appear on the responses of the routes and of the error handlers

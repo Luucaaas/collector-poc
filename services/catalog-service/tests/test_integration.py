@@ -117,7 +117,7 @@ def test_migration_0002_upgrades_then_downgrades(monkeypatch: pytest.MonkeyPatch
         with engine.connect() as connection:
             version = connection.execute(text("SELECT version_num FROM alembic_version")).scalar()
         engine.dispose()
-        assert version == "0003"
+        assert version == "0004"
         command.downgrade(config, "base")
 
 
@@ -189,6 +189,35 @@ def test_migration_0003_upgrades_then_downgrades_and_constraints_are_enforced(
         assert not {i for i in indexes if i.startswith(("ix_articles", "ix_price", "ix_article"))}
 
         command.upgrade(config, "head")  # replayable
+        command.downgrade(config, "base")
+
+
+def test_migration_0004_upgrades_downgrades_and_matches_the_models(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with _container() as container:
+        url = container.get_connection_url()
+        monkeypatch.setenv("DATABASE_URL", url)
+        config = Config("alembic.ini")
+
+        command.upgrade(config, "0003")
+        tables_before, indexes_before = _tables_and_indexes(url)
+        assert not {"conversations", "messages"} & tables_before
+
+        command.upgrade(config, "head")
+        tables, indexes = _tables_and_indexes(url)
+        assert tables == tables_before | {"conversations", "messages"}  # additive only
+        assert indexes >= indexes_before | {
+            "uq_conversations_article_buyer",
+            "ix_conversations_buyer_id",
+            "ix_messages_conversation_created",
+        }
+
+        command.downgrade(config, "0003")
+        assert _tables_and_indexes(url) == (tables_before, indexes_before)
+
+        command.upgrade(config, "head")
+        command.check(config)  # raises if autogenerate finds a difference with the models
         command.downgrade(config, "base")
 
 
